@@ -177,7 +177,7 @@ def _check_item(item: ChecklistItem, evidence: Evidence, reader: Reader) -> Item
     passages, seen, trace = evidence.passages(item)
     answer, problem = _read(item, passages, documents, reader)
 
-    if item.required and evidence.searches_policy(item) and (answer.is_not_found or problem):
+    if (item.required or item.retries) and evidence.searches_policy(item) and (answer.is_not_found or problem):
         refined = reader.answer(_gap_question(item), [Passage("gap", item.label)])
         more, new_clauses = evidence.retry(item, refined.value or item.label, seen) if refined.value else ([], [])
         if new_clauses:
@@ -230,14 +230,13 @@ def _flag_shared_quote(items: dict[str, ItemResult]) -> None:
 def _date_check(
     items: dict[str, ItemResult], rules: dict[str, RuleVersion], cap_rule: str
 ) -> DateCheck | None:
-    needed = [items[i] for i in ("cover_start", "admission_date", "waiting_months")]
-    if any(item.status is not ItemStatus.FOUND for item in needed):
+    if any(items[i].status is not ItemStatus.FOUND for i in ("cover_start", "admission_date")):
         return None
-    credit = items["continuity_credit_months"]
+    credit, waiting = items["continuity_credit_months"], items["waiting_months"]
     return check_cover(
         date.fromisoformat(items["cover_start"].value),
         date.fromisoformat(items["admission_date"].value),
-        int(items["waiting_months"].value),
+        int(waiting.value) if waiting.status is ItemStatus.FOUND else None,
         int(credit.value) if credit.status is ItemStatus.FOUND else 0,
         rules[cap_rule].value,
         rules["moratorium_months"].value,

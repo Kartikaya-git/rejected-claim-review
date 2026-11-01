@@ -50,6 +50,20 @@ PROVIDERS = {
         "GROQ_API_KEY",
         ("openai/gpt-oss-20b", "qwen/qwen3.8-27b"),
     ),
+    "gemini": Provider(
+        "Gemini",
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "gemini-3.5-flash-lite",
+        Path(".gemini_key"),
+        "GEMINI_API_KEY",
+    ),
+    "cerebras": Provider(
+        "Cerebras",
+        "https://api.cerebras.ai/v1/chat/completions",
+        "gpt-oss-120b",
+        Path(".cerebras_key"),
+        "CEREBRAS_API_KEY",
+    ),
     "openrouter": Provider(
         "OpenRouter",
         "https://openrouter.ai/api/v1/chat/completions",

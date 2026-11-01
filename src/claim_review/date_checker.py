@@ -13,13 +13,13 @@ def add_months(start: date, months: int) -> date:
 def check_cover(
     cover_start: date,
     admission_date: date,
-    waiting_months: int,
+    waiting_months: int | None,
     credit_months: int,
     max_waiting_months: int,
     moratorium_months: int,
 ) -> DateCheck:
-    applied_months = min(waiting_months, max_waiting_months)
-    period_ends = add_months(cover_start, max(applied_months - credit_months, 0))
+    applied_months = None if waiting_months is None else min(waiting_months, max_waiting_months)
+    period_ends = None if applied_months is None else add_months(cover_start, max(applied_months - credit_months, 0))
     moratorium_ends = add_months(cover_start, max(moratorium_months - credit_months, 0))
     return DateCheck(
         cover_start=cover_start,
@@ -27,7 +27,7 @@ def check_cover(
         waiting_months=waiting_months,
         credit_months=credit_months,
         period_ends=period_ends,
-        period_passed=admission_date >= period_ends,
+        period_passed=period_ends is not None and admission_date >= period_ends,
         applied_months=applied_months,
         moratorium_months=moratorium_months,
         moratorium_ends=moratorium_ends,

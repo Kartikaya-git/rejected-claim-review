@@ -125,6 +125,12 @@ def decide_pre_existing_disease(
         )
     if basis == "non_disclosure":
         return _decide_non_disclosure(items, date_check)
+    if date_check.period_ends is None:
+        return Outcome(
+            Verdict.CANNOT_TELL,
+            "PE-14",
+            "Check or obtain this evidence before deciding: the length of the Waiting Period.",
+        )
     if date_check.period_passed:
         return Outcome(
             Verdict.REASON_NOT_SUPPORTED,

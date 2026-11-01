@@ -9,3 +9,7 @@ __pycache__/
 # Confidential assignment brief
 *TAKE HOME ASSIGNMENT*.pdf
 data/
+.cerebras_key
+.gemini_key
+*.egg-info/
+.DS_Store

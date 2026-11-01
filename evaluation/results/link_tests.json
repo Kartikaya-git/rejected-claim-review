@@ -1,0 +1,44 @@
+[
+  {
+    "id": "L1",
+    "trap": "Waiver in the certificate",
+    "policy": "niva-bupa__senior-first",
+    "tool": true,
+    "plain_chunks": true
+  },
+  {
+    "id": "L2",
+    "trap": "Prior cover credit in the certificate",
+    "policy": "new-india__new-india-floater-mediclaim-policy",
+    "tool": true,
+    "plain_chunks": false
+  },
+  {
+    "id": "L3",
+    "trap": "Exclusion cited only by code in the letter",
+    "policy": "care-health__ultimate-care",
+    "tool": true,
+    "plain_chunks": false
+  },
+  {
+    "id": "L4",
+    "trap": "Unusual wording for the definition",
+    "policy": "hdfc-ergo__total-health-plan",
+    "tool": true,
+    "plain_chunks": false
+  },
+  {
+    "id": "L5",
+    "trap": "Different name for the illness",
+    "policy": "niva-bupa__senior-first",
+    "tool": true,
+    "plain_chunks": true
+  },
+  {
+    "id": "L6",
+    "trap": "Moratorium, not mentioned in the letter",
+    "policy": "bajaj-allianz__global-health-care",
+    "tool": true,
+    "plain_chunks": false
+  }
+]

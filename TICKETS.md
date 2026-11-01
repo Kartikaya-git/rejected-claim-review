@@ -51,7 +51,7 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 
 **Blocked by:** 01.
 
-**Status:** in progress; base search built, refinement next
+**Status:** done
 
 - [x] Text PDFs are read with page locations, and files with no readable text are reported as unreadable
 - [x] The Policy Index splits wordings by numbered clause and records exclusion codes
@@ -59,11 +59,11 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 - [x] Differently worded clauses are found by the combined search
 - [x] Each found Checklist Item shows its clause number and page
 - [x] It works on policies from at least three insurers
-- [ ] Each Checklist Item keeps separate keyword and semantic queries
-- [ ] The illness treated and its Illness Aliases refine the searches that depend on them
-- [ ] A required item that is Not Found gets one Retry Hop, excluding clauses already seen
-- [ ] A retry with no new clauses stops without another LLM call
-- [ ] Each Checklist Item shows its Search Trace
+- [x] Each Checklist Item keeps separate keyword and semantic queries
+- [x] The illness treated and its Illness Aliases refine the searches that depend on them
+- [x] A required item that is Not Found gets one Retry Hop, excluding clauses already seen
+- [x] A retry with no new clauses stops without another LLM call
+- [x] Each Checklist Item shows its Search Trace
 
 ---
 
@@ -73,14 +73,14 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 
 **Blocked by:** 02, 03.
 
-**Status:** ready-for-agent
+**Status:** partly done. Link-Following Tests ran. Tuning and the frozen Judgement Tests were skipped to keep the prototype simple, and the cases stay saved and unused.
 
-- [ ] 4-5 tuning cases and 10-12 frozen cases are saved before any run, from ombudsman awards and consumer commission orders
-- [ ] Cases are anonymised, link to their source, and mix Customer wins and insurer wins
-- [ ] Case input holds the facts, Rejection Reason and quoted clause, with the conclusion removed
+- [x] 4-5 tuning cases and 10-12 frozen cases are saved before any run, from ombudsman awards and consumer commission orders
+- [x] Cases are anonymised, link to their source, and mix Customer wins and insurer wins
+- [x] Case input holds the facts, Rejection Reason and quoted clause, with the conclusion removed
 - [ ] The Checklists and Verdict Table are frozen after tuning, and the frozen cases are run once
 - [ ] Judgement Test results are compared with "the Customer always wins" and one plain LLM call
-- [ ] 5-6 Link-Following Tests use real policies with labelled synthetic traps, including a different illness name and unusual clause wording, compared with plain chunk retrieval
+- [x] 5-6 Link-Following Tests use real policies with labelled synthetic traps, including a different illness name and unusual clause wording, compared with plain chunk retrieval
 - [ ] The report gives Verdict match, reason match, Cannot Tell rate and trap catch rate
 - [ ] Each failure is classified by where it broke
 - [ ] Any change after the frozen run is reported, and the original result is kept

@@ -278,3 +278,20 @@ def test_a_quote_from_context_cannot_prove_a_medical_answer(ped_file, ped_answer
 
     assert next(i for i in review.items if i.id == "same_condition").status is ItemStatus.NOT_FOUND
     assert review.verdict is Verdict.CANNOT_TELL
+
+
+def test_non_disclosure_needs_no_waiting_period(ped_file, ped_answers):
+    ped_answers["rejection_basis"] = Answer("non_disclosure", "pre-existing disease", "rejection_letter")
+    ped_answers["waiting_months"] = Answer.not_found()
+    ped_answers["ped_exclusion"] = Answer.not_found()
+
+    assert run(ped_file, ped_answers).table_row == "PE-10"
+
+
+def test_waiting_basis_without_a_period_gives_cannot_tell(ped_file, ped_answers):
+    ped_answers["waiting_months"] = Answer.not_found()
+
+    review = run(ped_file, ped_answers)
+
+    assert review.verdict is Verdict.CANNOT_TELL
+    assert review.table_row == "PE-14"

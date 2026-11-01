@@ -94,6 +94,7 @@ class ChecklistItem:
     keywords: str = ""
     codes: tuple[str, ...] = ()
     uses_illness: bool = False
+    retries: bool = False
 
 
 @dataclass(frozen=True)
@@ -114,11 +115,11 @@ class ItemResult:
 class DateCheck:
     cover_start: date
     admission_date: date
-    waiting_months: int
+    waiting_months: int | None
     credit_months: int
-    period_ends: date
+    period_ends: date | None
     period_passed: bool
-    applied_months: int
+    applied_months: int | None
     moratorium_months: int
     moratorium_ends: date
     moratorium_complete: bool
