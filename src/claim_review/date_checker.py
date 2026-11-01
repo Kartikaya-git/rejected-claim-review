@@ -10,8 +10,17 @@ def add_months(start: date, months: int) -> date:
     return date(year, month, min(start.day, calendar.monthrange(year, month)[1]))
 
 
-def check_waiting_period(cover_start: date, admission_date: date, waiting_months: int, credit_months: int = 0) -> DateCheck:
-    period_ends = add_months(cover_start, max(waiting_months - credit_months, 0))
+def check_cover(
+    cover_start: date,
+    admission_date: date,
+    waiting_months: int,
+    credit_months: int,
+    max_waiting_months: int,
+    moratorium_months: int,
+) -> DateCheck:
+    applied_months = min(waiting_months, max_waiting_months)
+    period_ends = add_months(cover_start, max(applied_months - credit_months, 0))
+    moratorium_ends = add_months(cover_start, max(moratorium_months - credit_months, 0))
     return DateCheck(
         cover_start=cover_start,
         admission_date=admission_date,
@@ -19,4 +28,12 @@ def check_waiting_period(cover_start: date, admission_date: date, waiting_months
         credit_months=credit_months,
         period_ends=period_ends,
         period_passed=admission_date >= period_ends,
+        applied_months=applied_months,
+        moratorium_months=moratorium_months,
+        moratorium_ends=moratorium_ends,
+        moratorium_complete=admission_date >= moratorium_ends,
     )
+
+
+def within_look_back(condition_date: date, cover_start: date, look_back_months: int) -> bool:
+    return condition_date >= add_months(cover_start, -look_back_months)

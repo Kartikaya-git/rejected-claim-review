@@ -96,14 +96,17 @@ The Claims Advisor then accepts or corrects the Review. That Advisor Decision is
 
 ### Pre-Existing Disease Evidence Checklist
 
-1. Policy definition of Pre-Existing Disease
-2. Exclusion clause and its Waiting Period
-3. Moratorium clause
-4. Continuity benefit from earlier cover
-5. Waiver or reduction in the certificate or add-ons
-6. Cover start date and any break in cover
-7. First mention of the condition in hospital records
-8. What the application form declared
+1. Rejection Basis
+2. Policy definition of Pre-Existing Disease
+3. Exclusion clause and its Waiting Period
+4. Moratorium clause
+5. Continuity benefit from earlier cover
+6. Waiver or reduction in the certificate or add-ons
+7. Cover start date and any break in cover
+8. Illness treated and admission date
+9. Condition recorded before cover, with its latest date
+10. Whether the illness is that condition or its complication
+11. What the application form declared
 
 ### Waiting Period Evidence Checklist
 
@@ -126,7 +129,11 @@ The Claims Advisor then accepts or corrects the Review. That Advisor Decision is
 
 ### Verdict Table rules
 
-- Any required Checklist Item Not Found, or any required answer "unclear", gives Cannot Tell.
+- Any required Checklist Item Not Found, or any answer "unclear", gives Cannot Tell.
+- Each Verdict Table row is named, so a Review can cite it. The current rows are in the code.
+- A fraud allegation gives Cannot Tell, because only established evidence can settle it.
+- A diagnosis or treatment older than the Look-Back Limit gives Reason Not Supported.
+- The Moratorium applies only where the Rejection Basis is non-disclosure. It does not end an exclusion in itself.
 - A waiver that applies to the illness gives Reason Not Supported.
 - Moratorium or Waiting Period completed by exact date check gives Reason Not Supported.
 - For Pre-Existing Disease, no evidence in the Customer File that the condition came before cover gives Reason Not Supported, with a next step to request the evidence relied on.
@@ -139,9 +146,12 @@ The Claims Advisor then accepts or corrects the Review. That Advisor Decision is
 - The LLM answers Reading Questions and the Verdict Table decides ([ADR 0002](docs/adr/0002-llm-answers-code-decides.md)).
 - An out-of-scope Rejection Reason ends the run with a "Reason Not Covered" notice and no Verdict.
 - A new Rejection Reason needs a new checklist, Reading Questions and Verdict Table rows, not a new pipeline.
-- Python. Free OpenRouter model for the Reader, named in the README. Local embedding model. The API key is read from an untracked local file.
-- Rule Versions for the 2024 changes to the Waiting Period cap and Moratorium must be taken from the primary IRDAI text. Secondary sources disagree on effective dates and treatment of existing policies.
-- A Transition Flag is raised when a claim's dates fall in a contested transition and the Verdict differs between Rule Versions.
+- Python. Free Groq model for the Reader by default, named in the README, with the provider swappable. Local embedding model. API keys are read from untracked local files.
+- The Rule Store records each rule's source and how strong that source is. The 60 month Moratorium, and the 30 September 2024 deadline for existing products, come from the Master Circular of 29 May 2024. The Regulations themselves were not read, so the 36 month limits rest on an insurer note and press, and the 96 month Moratorium rests on press.
+- A Waiting Period longer than the regulator's maximum is capped at that maximum.
+- A Transition Flag is raised when admission falls between 1 April and 30 September 2024 and the Verdict differs between Rule Versions.
+- The Reader can see context documents for a question, such as the rejection letter, but a quote can only come from that item's own sources.
+- Code reads dates and month counts out of the quote, so the LLM only points at text. If a quote holds several values, the LLM's choice must match one of them. An answer that fails is asked once more.
 - Advisor Decisions are stored in a simple local file.
 - The public repo holds no insurer PDFs and no real names. Sources are linked, and test cases are anonymised.
 

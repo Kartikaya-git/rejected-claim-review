@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .openrouter_key
+.groq_key
 .env
 
 # Confidential assignment brief

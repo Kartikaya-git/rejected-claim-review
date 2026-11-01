@@ -25,8 +25,12 @@ A regulator rule with the dates it applied from and until, such as the maximum W
 _Avoid_: Current rule, policy rule
 
 **Moratorium**:
-The months of continuous cover after which an insurer cannot reject on these grounds, except for proven fraud.
+The months of continuous cover after which a policy or claim cannot be contested for non-disclosure or misrepresentation, except for established fraud.
 _Avoid_: Lock-in, grace period
+
+**Look-Back Limit**:
+How far before the policy began a diagnosis or treatment can be and still make a condition a Pre-Existing Disease.
+_Avoid_: PED window
 
 **Transition Flag**:
 A warning on a Review that the Verdict would change depending on which Rule Version applies.
@@ -39,8 +43,12 @@ The ground the insurer states for refusing a claim. Only Pre-Existing Disease an
 _Avoid_: Denial code, rejection type
 
 **Pre-Existing Disease**:
-A condition the insurer says began before cover started, or was not declared when the policy was bought.
+A condition diagnosed or treated before cover started and within the Look-Back Limit.
 _Avoid_: PED, prior illness
+
+**Rejection Basis**:
+How the insurer relies on a Pre-Existing Disease: its Waiting Period, non-disclosure, or fraud.
+_Avoid_: Sub-reason
 
 **Waiting Period**:
 A stretch of continuous cover that must pass before the policy pays for a given illness or treatment.

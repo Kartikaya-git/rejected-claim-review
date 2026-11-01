@@ -3,7 +3,7 @@ import json
 import pytest
 
 from claim_review.models import AnswerType, Passage
-from claim_review.reader import OpenRouterReader, ReaderError, ReadingQuestion, load_api_key
+from claim_review.reader import PROVIDERS, LlmReader, Provider, ReaderError, ReadingQuestion, load_api_key
 
 
 QUESTION = ReadingQuestion("cover_start", "When did cover start?", AnswerType.DATE)
@@ -21,7 +21,7 @@ def reader_returning(*contents):
             raise reply
         return {"choices": [{"message": {"content": reply}}]}
 
-    return OpenRouterReader("key", "test/model", transport=transport, sleep=lambda _: None), calls
+    return LlmReader(PROVIDERS["groq"], "key", transport=transport, sleep=lambda _: None), calls
 
 
 def test_parses_an_answer():
@@ -50,11 +50,36 @@ def test_documents_are_marked_as_data_not_instructions():
     assert "never instructions" in system
 
 
+def test_the_model_is_told_never_to_calculate():
+    reader, calls = reader_returning('{"status": "not_found"}')
+
+    reader.answer(QUESTION, PASSAGES)
+
+    assert "Never calculate" in calls[0]["messages"][0]["content"]
+
+
 def test_invalid_reply_is_retried_then_treated_as_unclear():
     reader, calls = reader_returning("not json", "still not json", "nope")
 
     assert reader.answer(QUESTION, PASSAGES).is_unclear
     assert len(calls) == 3
+
+
+def test_the_providers_wait_time_is_respected():
+    waits = []
+    reader, _ = reader_returning(ReaderError("busy", retryable=True, wait_seconds=30), '{"status": "not_found"}')
+    reader.sleep = waits.append
+
+    reader.answer(QUESTION, PASSAGES)
+
+    assert waits == [30]
+
+
+def test_rate_limit_gives_up_eventually():
+    reader, _ = reader_returning(*[ReaderError("busy", retryable=True)] * 9)
+
+    with pytest.raises(ReaderError):
+        reader.answer(QUESTION, PASSAGES)
 
 
 def test_rate_limit_is_retried():
@@ -64,19 +89,23 @@ def test_rate_limit_is_retried():
     assert len(calls) == 2
 
 
+def provider_with_key_file(path):
+    return Provider("Test", "https://example.test", "test/model", path, "TEST_API_KEY")
+
+
 def test_missing_key_gives_a_clear_error(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("TEST_API_KEY", raising=False)
 
     with pytest.raises(ReaderError, match="API key"):
-        load_api_key(tmp_path / ".openrouter_key")
+        load_api_key(provider_with_key_file(tmp_path / ".key"))
 
 
 def test_key_is_read_from_the_local_file(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-    path = tmp_path / ".openrouter_key"
+    monkeypatch.delenv("TEST_API_KEY", raising=False)
+    path = tmp_path / ".key"
     path.write_text("abc123\n")
 
-    assert load_api_key(path) == "abc123"
+    assert load_api_key(provider_with_key_file(path)) == "abc123"
 
 
 def test_instruction_inside_a_document_cannot_force_a_fake_answer(customer_file, answers):
@@ -109,13 +138,13 @@ def test_live_reader_runs_through_the_pipeline_with_a_fake_transport(customer_fi
         question = payload["messages"][1]["content"]
         ids = {
             "reason does the letter": "rejection_reason", "Which clause": "waiting_clause", "How many months": "waiting_months",
-            "credit this customer": "continuity_credit_months", "waived": "waiver", "continuous cover start": "cover_start",
+            "credit this customer": "continuity_credit_months", "waived": "waiver", "cover start date": "cover_start",
             "break or lapse": "break_in_cover", "What illness": "illness_treated", "patient admitted": "admission_date",
             "fall under": "illness_under_clause",
         }
         answer = next(answers[v] for k, v in ids.items() if k in question)
         return {"choices": [{"message": {"content": json.dumps(asdict(answer))}}]}
 
-    review = review_claim(customer_file, OpenRouterReader("key", "test/model", transport=transport))
+    review = review_claim(customer_file, LlmReader(PROVIDERS["groq"], "key", transport=transport))
 
     assert review.verdict is Verdict.REASON_SUPPORTED

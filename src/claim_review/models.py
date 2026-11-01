@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from enum import Enum
 
+from claim_review.rules import RuleVersion
+
 
 class Verdict(str, Enum):
     REASON_SUPPORTED = "Reason Supported"
@@ -84,6 +86,8 @@ class ChecklistItem:
     answer_type: AnswerType
     sources: tuple[str, ...]
     required: bool = True
+    choices: tuple[str, ...] = ()
+    context: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -106,6 +110,10 @@ class DateCheck:
     credit_months: int
     period_ends: date
     period_passed: bool
+    applied_months: int
+    moratorium_months: int
+    moratorium_ends: date
+    moratorium_complete: bool
 
 
 @dataclass(frozen=True)
@@ -117,3 +125,5 @@ class Review:
     date_check: DateCheck | None = None
     table_row: str | None = None
     reason_not_covered: bool = False
+    rule_versions: list[RuleVersion] = field(default_factory=list)
+    transition_flag: str | None = None

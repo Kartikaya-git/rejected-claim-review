@@ -115,16 +115,33 @@ def test_a_quote_from_the_wrong_document_is_not_accepted(customer_file, answers)
     assert item(run(customer_file, answers), "cover_start").status is ItemStatus.NOT_FOUND
 
 
-def test_a_date_must_appear_in_its_own_quote(customer_file, answers):
+def test_a_date_comes_from_the_quote_not_the_model(customer_file, answers):
     answers["cover_start"] = Answer("2020-01-15", "Cover start date: 15 January 2023", "policy_certificate")
+
+    assert item(run(customer_file, answers), "cover_start").value == "2023-01-15"
+
+
+def test_a_quote_without_a_date_proves_nothing(customer_file, answers):
+    answers["cover_start"] = Answer("2023-01-15", "Cover start date", "policy_certificate")
 
     assert item(run(customer_file, answers), "cover_start").status is ItemStatus.NOT_FOUND
 
 
-def test_a_month_count_must_appear_in_its_own_quote(customer_file, answers):
+def test_with_several_dates_the_models_choice_must_be_one_of_them(customer_file, answers):
+    file = replace(customer_file, hospital_summary="Admitted on 10 June 2024, discharged on 12 June 2024. Diagnosis: renal calculi.")
+    quote = "Admitted on 10 June 2024, discharged on 12 June 2024"
+    answers["illness_treated"] = Answer("Kidney stones", "Diagnosis: renal calculi", "hospital_summary")
+    answers["admission_date"] = Answer("2024-06-10", quote, "hospital_summary")
+    assert item(run(file, answers), "admission_date").value == "2024-06-10"
+
+    answers["admission_date"] = Answer("2024-06-11", quote, "hospital_summary")
+    assert item(run(file, answers), "admission_date").status is ItemStatus.NOT_FOUND
+
+
+def test_a_month_count_comes_from_the_quote_not_the_model(customer_file, answers):
     answers["waiting_months"] = Answer("12", "excluded until 24 months of continuous cover", "policy_wording")
 
-    assert item(run(customer_file, answers), "waiting_months").status is ItemStatus.NOT_FOUND
+    assert item(run(customer_file, answers), "waiting_months").value == "24"
 
 
 def test_quote_matching_allows_for_line_wrapping(customer_file, answers):
@@ -245,3 +262,13 @@ def test_a_bad_answer_is_asked_again_once():
 
     assert _check_item(cover_start, documents, Flaky()).status is ItemStatus.FOUND
     assert Flaky.calls == 2
+
+
+def test_a_date_the_model_adjusted_is_ignored(customer_file, answers):
+    """Seen live: the model subtracted a 12 month credit from the stated start date."""
+    answers["cover_start"] = Answer("2022-01-15", "Cover start date: 15 January 2023", "policy_certificate")
+
+    review = run(customer_file, answers)
+
+    assert item(review, "cover_start").value == "2023-01-15"
+    assert review.date_check.cover_start.isoformat() == "2023-01-15"

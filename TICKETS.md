@@ -10,7 +10,7 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 
 # 01 — First working Review with a live Reader
 
-**What to build:** a Claims Advisor gives a Waiting Period Customer File as pasted text and receives a Review with a Verdict, verified quotes and an exact date check. The Reader uses a free OpenRouter model, and automated tests use recorded answers.
+**What to build:** a Claims Advisor gives a Waiting Period Customer File as pasted text and receives a Review with a Verdict, verified quotes and an exact date check. The Reader uses a free LLM API, and automated tests use recorded answers.
 
 **Blocked by:** None — can start immediately.
 
@@ -33,15 +33,15 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** done (six live runs on two synthetic cases each reached the expected Verdict and row)
 
-- [ ] The 2024 Waiting Period cap, Moratorium and their effective dates are confirmed from the primary IRDAI text
-- [ ] The Rule Store holds dated Rule Versions with sources, and adding one leaves the others unchanged
-- [ ] The Pre-Existing Disease Evidence Checklist and Verdict Table rows work
-- [ ] Each Review shows the Rule Versions used
-- [ ] An older claim uses the older Rule Version
-- [ ] A contested transition raises a Transition Flag
-- [ ] Missing Customer File evidence gives a next step, such as requesting the evidence the insurer relied on
+- [x] The Moratorium and existing-product deadline are confirmed from the circular text; the 36 month limits rest on secondary sources, recorded per rule
+- [x] The Rule Store holds dated Rule Versions with sources, and adding one leaves the others unchanged
+- [x] The Pre-Existing Disease Evidence Checklist and Verdict Table rows work
+- [x] Each Review shows the Rule Versions used
+- [x] An older claim uses the older Rule Version
+- [x] A contested transition raises a Transition Flag
+- [x] Missing Customer File evidence gives a next step, such as requesting the evidence the insurer relied on
 
 ---
 

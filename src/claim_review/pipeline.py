@@ -2,7 +2,7 @@ from dataclasses import replace
 from datetime import date
 
 from claim_review.checklists import CHECKLISTS
-from claim_review.date_checker import check_waiting_period
+from claim_review.date_checker import check_cover
 from claim_review.evidence import dates_in, months_in, quote_in_source
 from claim_review.models import (
     Answer,
@@ -18,11 +18,19 @@ from claim_review.models import (
     Verdict,
 )
 from claim_review.reader import Reader, ReadingQuestion
-from claim_review.verdict_table import decide_waiting_period
+from claim_review.rules import RULE_VERSIONS, RuleVersion, active_rule_sets, rule_set
+from claim_review.verdict_table import Outcome, decide_pre_existing_disease, decide_waiting_period
+
+DECIDERS = {
+    RejectionReason.WAITING_PERIOD: (decide_waiting_period, "specific_max_waiting_months"),
+    RejectionReason.PRE_EXISTING_DISEASE: (decide_pre_existing_disease, "ped_max_waiting_months"),
+}
 
 REJECTION_REASON_QUESTION = ReadingQuestion(
     "rejection_reason",
-    "What reason does the letter state for rejecting the claim? Answer waiting_period, pre_existing_disease or other.",
+    "What reason does the letter state for rejecting the claim? Answer pre_existing_disease if it relies on an illness "
+    "that existed before cover, even if it also mentions a waiting period. Answer waiting_period if it relies on a "
+    "waiting period for a named illness or treatment, with no claim that it existed before cover. Otherwise answer other.",
     AnswerType.TEXT,
 )
 
@@ -31,17 +39,34 @@ def _candidates(sources: tuple[str, ...], documents: dict[str, str]) -> list[Pas
     return [Passage(name, documents[name]) for name in sources if documents[name].strip()]
 
 
-def _value_is_proven(item: ChecklistItem, answer: Answer) -> bool:
+def _pick(values_in_quote: set, stated) -> object | None:
+    """Code reads the value from the quote, and the model's value only chooses between several."""
+    if len(values_in_quote) == 1:
+        return next(iter(values_in_quote))
+    return stated if stated in values_in_quote else None
+
+
+def _parse_date(value: str | None) -> date | None:
+    try:
+        return date.fromisoformat(value or "")
+    except ValueError:
+        return None
+
+
+def _proven_value(item: ChecklistItem, answer: Answer) -> str | None:
+    """The value a quote proves, or None if it proves nothing."""
+    if item.choices:
+        return answer.value if answer.value in item.choices else None
     if item.answer_type is AnswerType.DATE:
-        try:
-            return date.fromisoformat(answer.value or "") in dates_in(answer.quote or "")
-        except ValueError:
-            return False
+        picked = _pick(dates_in(answer.quote or ""), _parse_date(answer.value))
+        return picked.isoformat() if picked else None
     if item.answer_type is AnswerType.MONTHS:
-        return (answer.value or "").isdigit() and int(answer.value) in months_in(answer.quote or "")
+        stated = int(answer.value) if (answer.value or "").isdigit() else None
+        picked = _pick(months_in(answer.quote or ""), stated)
+        return str(picked) if picked is not None else None
     if item.answer_type is AnswerType.YES_NO:
-        return answer.value in ("yes", "no")
-    return bool(answer.value)
+        return answer.value if answer.value in ("yes", "no") else None
+    return answer.value or None
 
 
 def _evidence_problem(item: ChecklistItem, answer: Answer, documents: dict[str, str]) -> str | None:
@@ -49,16 +74,16 @@ def _evidence_problem(item: ChecklistItem, answer: Answer, documents: dict[str, 
         return None
     if answer.source not in item.sources or not quote_in_source(answer.quote, documents[answer.source]):
         return "Quote did not match the source."
-    if not _value_is_proven(item, answer):
+    if _proven_value(item, answer) is None:
         return "Value is not shown in the quote."
     return None
 
 
 def _check_item(item: ChecklistItem, documents: dict[str, str], reader: Reader) -> ItemResult:
     result = {"id": item.id, "label": item.label, "required": item.required}
-    passages = _candidates(item.sources, documents)
-    if not passages:
+    if not _candidates(item.sources, documents):
         return ItemResult(status=ItemStatus.NOT_FOUND, note="Document not provided.", **result)
+    passages = _candidates(item.sources + item.context, documents)
 
     question = ReadingQuestion(item.id, item.question, item.answer_type)
     answer = reader.answer(question, passages)
@@ -73,7 +98,9 @@ def _check_item(item: ChecklistItem, documents: dict[str, str], reader: Reader) 
         return ItemResult(status=ItemStatus.NOT_FOUND, **result)
     if problem:
         return ItemResult(status=ItemStatus.NOT_FOUND, note=problem, **result)
-    return ItemResult(status=ItemStatus.FOUND, value=answer.value, quote=answer.quote, source=answer.source, **result)
+    return ItemResult(
+        status=ItemStatus.FOUND, value=_proven_value(item, answer), quote=answer.quote, source=answer.source, **result
+    )
 
 
 def _read_rejection_reason(documents: dict[str, str], reader: Reader) -> RejectionReason | None:
@@ -100,17 +127,38 @@ def _flag_shared_quote(items: dict[str, ItemResult]) -> None:
         )
 
 
-def _date_check(items: dict[str, ItemResult]) -> DateCheck | None:
+def _date_check(
+    items: dict[str, ItemResult], rules: dict[str, RuleVersion], cap_rule: str
+) -> DateCheck | None:
     needed = [items[i] for i in ("cover_start", "admission_date", "waiting_months")]
     if any(item.status is not ItemStatus.FOUND for item in needed):
         return None
     credit = items["continuity_credit_months"]
-    return check_waiting_period(
+    return check_cover(
         date.fromisoformat(items["cover_start"].value),
         date.fromisoformat(items["admission_date"].value),
         int(items["waiting_months"].value),
         int(credit.value) if credit.status is ItemStatus.FOUND else 0,
+        rules[cap_rule].value,
+        rules["moratorium_months"].value,
     )
+
+
+def _rule_sets(items: dict[str, ItemResult]) -> list[dict[str, RuleVersion]]:
+    admission = items["admission_date"]
+    if admission.status is ItemStatus.FOUND:
+        return active_rule_sets(date.fromisoformat(admission.value))
+    return [rule_set(max(r.valid_from for r in RULE_VERSIONS if r.valid_from))]
+
+
+def _transition_flag(primary: Outcome, others: list[Outcome]) -> str | None:
+    for other in others:
+        if other.verdict is not primary.verdict:
+            return (
+                f"These dates fall in the 2024 transition. Under the older Rule Version this would be "
+                f"{other.verdict.value}. Check which version applies to this product."
+            )
+    return None
 
 
 def review_claim(customer_file: CustomerFile, reader: Reader) -> Review:
@@ -134,6 +182,19 @@ def review_claim(customer_file: CustomerFile, reader: Reader) -> Review:
     results = [_check_item(item, documents, reader) for item in checklist]
     by_id = {result.id: result for result in results}
     _flag_shared_quote(by_id)
-    date_check = _date_check(by_id)
-    outcome = decide_waiting_period(by_id, date_check)
-    return Review(outcome.verdict, reason, outcome.next_step, list(by_id.values()), date_check, outcome.row)
+
+    decide, cap_rule = DECIDERS[reason]
+    rule_sets = _rule_sets(by_id)
+    checks = [_date_check(by_id, rules, cap_rule) for rules in rule_sets]
+    outcomes = [decide(by_id, check, rules) for check, rules in zip(checks, rule_sets)]
+    outcome = outcomes[-1]
+    return Review(
+        outcome.verdict,
+        reason,
+        outcome.next_step,
+        list(by_id.values()),
+        checks[-1],
+        outcome.row,
+        rule_versions=list(rule_sets[-1].values()),
+        transition_flag=_transition_flag(outcome, outcomes[:-1]),
+    )
