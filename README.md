@@ -1,10 +1,28 @@
 # Rejected Health Claim Review
 
-A first-pass review tool for rejected Indian health insurance claims, built for the Tresata take-home assignment.
+**Given a rejected Indian health insurance claim, this tool says whether the insurer's stated reason holds up, and which clause and evidence that rests on.**
 
-A Claims Advisor gives it the Customer File, and it checks whether the insurer's stated reason holds up against the policy and the customer's documents. It returns **Reason Supported**, **Reason Not Supported** or **Cannot Tell**, with quotes, date checks and the rule used. The tool prepares evidence, and the advisor decides.
+A Claims Advisor gives it the rejection letter, policy, certificate, hospital record and application form. It returns one of three Verdicts: **Reason Supported**, **Reason Not Supported** or **Cannot Tell**. The tool prepares evidence, and the advisor decides.
 
-**Jurisdiction:** India. **Rejection reasons covered:** Pre-Existing Disease and Waiting Period only. **Status:** prototype, using public and synthetic data only.
+**Jurisdiction:** India. **Rejection reasons covered:** Pre-Existing Disease and Waiting Period only. **Status:** prototype, built for the Tresata take-home, using public and synthetic data only.
+
+## What a Review looks like
+
+This is real output from a synthetic example:
+
+```text
+First-pass review, not advice or a decision.
+
+Rejection reason: Waiting Period
+Clause in question: 4.2 Specific illness waiting period
+Verdict: Reason Not Supported
+Why: The Waiting Period is 24 months, with 12 months of credit, so it ends on 2024-01-15. Admission was on 2024-06-10, so it was complete.
+Clause relied on: "24 months of continuous cover have passed" (policy_wording)
+Next step: The Waiting Period appears complete on these dates. Ask the insurer to confirm the dates it used.
+Table row: WP-6
+```
+
+The Verdict comes from fixed rules in code, not from the LLM. The dates are calculated by code, and every quote must appear word for word in its source document. If evidence is missing or fails a check, the answer is Cannot Tell.
 
 ## How it works
 
@@ -28,7 +46,7 @@ uv pip install --python .venv/bin/python -e ".[dev,app]"
 
 Add a free API key in a local file, which git ignores. The default provider is Groq, in `.groq_key`. To use another, set `CLAIM_REVIEW_PROVIDER` to `gemini`, `cerebras` or `openrouter`, with a matching `.gemini_key`, `.cerebras_key` or `.openrouter_key`.
 
-Run a synthetic example:
+Run a synthetic example. Add `--json` to see every Checklist Item:
 
 ```bash
 PYTHONPATH=src .venv/bin/python -m claim_review examples/waiting_period_synthetic.json
@@ -46,7 +64,7 @@ Run the tests, which use saved answers and need no key:
 .venv/bin/python -m pytest
 ```
 
-**Model:** `openai/gpt-oss-120b` on Groq's free tier. Other free options are set up in the code but were not fully tested. A real policy Review makes about 15 calls and takes a few minutes, and the first run also embeds the policy, which can take several minutes on a laptop.
+**Model:** `openai/gpt-oss-120b` on Groq's free tier, which falls back to `openai/gpt-oss-20b` when its allowance runs out. The sample above came from whichever was available. Other free options are set up in the code but were not fully tested. A real policy Review makes about 15 calls and takes a few minutes, and the first run also embeds the policy, which can take several minutes on a laptop.
 
 Policy PDFs are not in this repo. Download a public policy wording and put its path in `policy_wording` in the JSON case. The evaluation used wordings from [this public dataset](https://huggingface.co/datasets/rohitsar567/insurance-bot-data).
 
@@ -55,19 +73,21 @@ Policy PDFs are not in this repo. Download a public policy wording and put its p
 | Test | Data | Result |
 |---|---|---|
 | Automated tests | Saved answers, no LLM | All pass |
-| Two synthetic cases, three live runs each | Synthetic | 6 of 6 reached the expected Verdict and table row |
+| Two synthetic cases, three live runs each | Synthetic | 6 of 6 reached the expected Verdict and table row, before later changes |
 | Live Reviews on real policies | Real wordings, synthetic letter and records | Niva Bupa and HDFC reached the expected Verdict. Care and New India ended in Cannot Tell on their last stronger-model run |
 | Clause retrieval, 30 checks on 6 policies | Real wordings | Hybrid found all 30. Single methods scored 28 on a rough pattern check that wrongly marked one correct clause as a miss |
 | 6 Link-Following Tests | Real wordings, synthetic traps | Our evidence contained what was needed in 6 of 6, plain chunk retrieval in 2 of 6 |
-| 16 Judgement Tests from real ombudsman awards | Real 2015 awards, names removed | **Not run.** Cases and expected answers are saved in [evaluation](evaluation) |
+| 4 demo Reviews on real award facts, small fallback model | Real 2015 awards, names removed | All 4 ended in Cannot Tell. None was wrong, but none gave an answer, because reworded quotes failed the exact-match check |
+| 1 demo Review, `gemini-3.6-flash` | Real 2015 award | Cannot Tell. The run then hit that model's limit of 20 requests a day |
+| 16 Judgement Tests from real ombudsman awards | Real 2015 awards, names removed | **Not run as a test.** Cases and expected answers are saved in [evaluation](evaluation), and the 11 frozen cases remain unseen |
 
 The Link-Following Tests check retrieval only, and the traps were written for this project. The retry and illness-name steps were tested with saved answers, not in a measured live run.
 
 ## Where it fails
 
-- **Accuracy is unmeasured.** The Judgement Tests were not run, so there is no accuracy figure on real cases.
+- **It has not yet given a correct Verdict on a real award.** The Judgement Tests were not run, and the small demo on real award facts ended in Cannot Tell every time. There is no accuracy figure, and the stronger model has not been tried on these cases.
 - **Weaker models fail.** A smaller Groq model paraphrased quotes, so the checks rejected them and Reviews ended in Cannot Tell. An untuned run of `gemini-3.5-flash-lite` got 1 of 4 tuning Verdicts right.
-- **A rejected quote can change a Verdict.** In that Gemini run, a rejected quote led to "no earlier condition" and a wrong Reason Not Supported. Missing evidence should give Cannot Tell more often than it does now.
+- **The exact-quote check is strict.** It protects against invented evidence, but with weaker models it turns many answers into Cannot Tell. A rejected quote once led to a wrong "no earlier condition". That was fixed, so a rejected answer now gives Cannot Tell.
 - **A real quote can have the wrong meaning.** The model once gave a 12 month credit as the Waiting Period. A guard catches that case, but not all such errors.
 - **The same question can give different answers,** even at temperature 0.
 - **Rules are not fully confirmed.** The 60 month Moratorium and the 30 September 2024 deadline come from a copy of the circular. The 36 month limits rest on an insurer note and press, and the older figures partly on press. See the Rule Store.

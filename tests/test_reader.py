@@ -152,7 +152,7 @@ def test_instruction_inside_a_document_cannot_force_a_fake_answer(customer_file,
     review = review_claim(file, RecordedReader(answers))
 
     assert next(i for i in review.items if i.id == "waiver").status is ItemStatus.NOT_FOUND
-    assert review.verdict is Verdict.REASON_SUPPORTED
+    assert review.verdict is Verdict.CANNOT_TELL
 
 
 def test_live_reader_runs_through_the_pipeline_with_a_fake_transport(customer_file, answers):

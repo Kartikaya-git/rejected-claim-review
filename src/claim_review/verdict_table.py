@@ -24,11 +24,18 @@ def _is_no(items: dict[str, ItemResult], item_id: str) -> bool:
     return item.status is ItemStatus.FOUND and item.value == "no"
 
 
+def _rejected_answer(item: ItemResult) -> bool:
+    """The model answered, but the evidence failed. That is unknown, not absent."""
+    return item.status is ItemStatus.NOT_FOUND and (item.note or "").startswith(("Quote did not", "Value is not"))
+
+
 def _blocking_items(items: dict[str, ItemResult]) -> list[str]:
     return [
         item.label
         for item in items.values()
-        if item.status is ItemStatus.UNCLEAR or (item.required and item.status is ItemStatus.NOT_FOUND)
+        if item.status is ItemStatus.UNCLEAR
+        or (item.required and item.status is ItemStatus.NOT_FOUND)
+        or _rejected_answer(item)
     ]
 
 
@@ -78,7 +85,7 @@ def decide_pre_existing_disease(
 ) -> Outcome:
     condition_known = _is_yes(items, "condition_before_cover") or items["prior_condition_date"].status is ItemStatus.FOUND
     blocking = _blocking_items(items)
-    if condition_known and items["same_condition"].status is ItemStatus.NOT_FOUND:
+    if condition_known and items["same_condition"].status is ItemStatus.NOT_FOUND and not blocking:
         blocking.append(items["same_condition"].label)
     if blocking or date_check is None:
         return _cannot_tell_row("PE-1", blocking)

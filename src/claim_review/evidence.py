@@ -55,6 +55,9 @@ def months_in(text: str) -> set[int]:
     found = set()
     for number, unit in re.findall(r"(\d+)\)?[\s-]*(month|year)", lowered):
         found.add(int(number) * (12 if unit == "year" else 1))
+    for number in re.findall(r"(\d+)\)?[\s-]*day", lowered):
+        if int(number) % 30 == 0:
+            found.add(int(number) // 30)
     for word, number in MONTH_WORDS.items():
         for unit in re.findall(rf"\b{word}\b(?:\s*\(\d+\))?[\s-]*(month|year)", lowered):
             found.add(number * (12 if unit == "year" else 1))

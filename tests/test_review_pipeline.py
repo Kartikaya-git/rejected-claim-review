@@ -198,7 +198,7 @@ def test_a_fabricated_waiver_is_not_believed(customer_file, answers):
     review = run(customer_file, answers)
 
     assert item(review, "waiver").status is ItemStatus.NOT_FOUND
-    assert review.verdict is Verdict.REASON_SUPPORTED
+    assert review.verdict is Verdict.CANNOT_TELL
 
 
 def test_a_quote_cannot_come_from_outside_the_items_documents(customer_file, answers):
@@ -268,3 +268,10 @@ def test_a_date_the_model_adjusted_is_ignored(customer_file, answers):
 
     assert item(review, "cover_start").value == "2023-01-15"
     assert review.date_check.cover_start.isoformat() == "2023-01-15"
+
+
+def test_a_period_stated_in_days_is_read_as_months(customer_file, answers):
+    file = replace(customer_file, policy_wording=customer_file.policy_wording + " No cover during the first 90 days.")
+    answers["waiting_months"] = Answer("3", "No cover during the first 90 days", "policy_wording")
+
+    assert item(run(file, answers), "waiting_months").value == "3"

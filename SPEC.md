@@ -167,6 +167,8 @@ Every item records a Search Trace. An open-ended LLM loop was rejected, because 
 - A Transition Flag is raised when admission falls between 1 April and 30 September 2024 and the Verdict differs between Rule Versions.
 - The Reader can see context documents for a question, such as the rejection letter, but a quote can only come from that item's own sources.
 - Code reads dates and month counts out of the quote, so the LLM only points at text. If a quote holds several values, the LLM's choice must match one of them. An answer that fails is asked once more.
+- Each Review opens with a plain summary built by code: rejection reason, clause in question, Verdict, why, clause relied on, next step. The table row is a detail.
+- An answer that fails its evidence check counts as unknown, so it gives Cannot Tell rather than a false absence.
 - Advisor Decisions are stored in a simple local file.
 - The public repo holds no insurer PDFs and no real names. Sources are linked, and test cases are anonymised.
 

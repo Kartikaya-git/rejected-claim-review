@@ -93,11 +93,11 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 
 **Blocked by:** 03 for the Review Screen, 04 for the final README.
 
-**Status:** ready-for-agent
+**Status:** built; public repo waits for go-ahead
 
-- [ ] The page accepts the Customer File, with the application form optional
-- [ ] It shows the Verdict, Evidence Checklist with quotes, Search Trace, date checks, Rule Versions, any Transition Flag and next step
-- [ ] It states that this is a first-pass review, not advice or a decision
-- [ ] The Advisor can accept or correct the Review, and that choice is saved locally
-- [ ] The public repo holds no insurer PDFs, real names or API keys
-- [ ] The README covers how to run it, the model used, the examples tested and where it fails
+- [x] The page accepts the Customer File, with the application form optional
+- [x] It shows the Verdict, Evidence Checklist with quotes, Search Trace, date checks, Rule Versions, any Transition Flag and next step
+- [x] It states that this is a first-pass review, not advice or a decision
+- [x] The Advisor can accept or correct the Review, and that choice is saved locally
+- [x] The public repo holds no insurer PDFs, real names or API keys
+- [x] The README covers how to run it, the model used, the examples tested and where it fails

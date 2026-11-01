@@ -9,6 +9,7 @@ from claim_review.advisor import record_decision
 from claim_review.documents import read_pdf
 from claim_review.models import CustomerFile, ItemStatus, Verdict
 from claim_review.pipeline import review_claim
+from claim_review.summary import summarise
 from claim_review.reader import DEFAULT_PROVIDER, PROVIDERS, LlmReader, ReaderError, load_api_key
 
 DOCUMENTS = {
@@ -49,14 +50,26 @@ def collect_customer_file() -> CustomerFile:
     return CustomerFile(**texts, unreadable=tuple(unreadable))
 
 
+def show_summary(review) -> None:
+    summary = summarise(review)
+    show = VERDICT_STYLE.get(review.verdict, st.info)
+    show(f"**{summary.verdict}**")
+    st.write(f"**Rejection reason:** {summary.rejection_reason}")
+    if summary.clause_cited:
+        st.write(f"**Clause in question:** {summary.clause_cited}")
+    st.write(f"**Why:** {summary.why}")
+    if summary.clause_quote:
+        st.markdown(f"**Clause relied on:**\n\n> {summary.clause_quote}")
+        st.caption(summary.clause_location)
+    st.write(f"**Next step:** {summary.next_step}")
+
+
 def show_review(review) -> None:
-    if review.reason_not_covered:
-        st.info("Reason Not Covered. This tool only reviews Pre-Existing Disease and Waiting Period rejections.")
-    else:
-        VERDICT_STYLE[review.verdict](f"**{review.verdict.value}** (Verdict Table row {review.table_row})")
-    st.write(f"**Suggested next step:** {review.next_step}")
+    show_summary(review)
     if review.transition_flag:
         st.warning(f"Transition Flag: {review.transition_flag}")
+    if review.table_row:
+        st.caption(f"Verdict Table row {review.table_row}")
 
     if review.date_check:
         check = review.date_check
