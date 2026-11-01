@@ -43,6 +43,10 @@ The Claims Advisor then accepts or corrects the Review. That Advisor Decision is
 14. As a Claims Advisor, I want clauses found even when worded differently across insurers, so that the tool works across policies.
 15. As an auditor, I want a quote shown only if it matches the source text exactly, so that no invented wording appears in a Review.
 
+38. As a Claims Advisor, I want a required item searched once more with different wording when it is Not Found, so that a policy's unusual phrasing does not end a Review early.
+39. As a Claims Advisor, I want the illness searched under its other names, so that a medical term in the records can match the everyday term in a policy.
+40. As an auditor, I want each Checklist Item to show what was searched and what came back, so that I can follow how the evidence was found.
+
 ### Judgement and Verdict
 
 16. As a Claims Advisor, I want the tool to answer narrow Reading Questions with quotes, so that I can see the basis of each judgement.
@@ -83,7 +87,7 @@ The Claims Advisor then accepts or corrects the Review. That Advisor Decision is
 
 - **Document Reader:** turns text PDFs and pasted text into text with locations, and reports a file with no readable text as unreadable. There is no OCR.
 - **Policy Index:** splits a policy wording by its numbered clauses, keeping clause number and page, and records any exclusion codes. This is the only place that knows how a policy is structured.
-- **Evidence Finder:** given a Checklist Item and the Customer File, returns candidate passages. Exact code lookup runs first, then keyword and local embedding search are combined with Reciprocal Rank Fusion.
+- **Evidence Finder:** given a Checklist Item and the Customer File, returns candidate passages. Exact code lookup runs first, then clause references are followed, then keyword and local embedding search are combined with Reciprocal Rank Fusion. Each Checklist Item keeps a fixed keyword query and a fixed semantic query.
 - **Evidence Checklists:** one fixed checklist per Rejection Reason, kept as data.
 - **Reader:** the only module that calls the LLM. It answers Reading Questions from candidate passages and returns an answer, a quote and a source, or "unclear".
 - **Quote Verifier:** confirms each quote appears word for word in its source. A failed quote makes the item Not Found.
@@ -140,13 +144,24 @@ The Claims Advisor then accepts or corrects the Review. That Advisor Decision is
 - Otherwise, if the Waiting Period has not passed and the illness falls under the clause, the result is Reason Supported.
 - The rows above are a starting point. They are tuned only on the tuning cases, then frozen.
 
+### Search refinement
+
+The Evidence Checklist decides what must be checked. Refinement only changes how an item is found.
+
+1. **From earlier answers, in code:** once the illness treated is known, it is added to the searches that depend on it.
+2. **Illness Aliases, one LLM call per Review:** other names for the illness are added to those searches. Aliases only guide search, so the quote check still applies.
+3. **Retry Hop:** if a required item is Not Found, the LLM writes one query for that gap and the search runs once more, excluding clauses already seen. Optional items do not retry, because Not Found is normal for them.
+4. **Stop check:** if the retry returns no new clauses, it stops with no further LLM call.
+
+Every item records a Search Trace. An open-ended LLM loop was rejected, because a model that decides it has enough can skip a waiver check, and its cost has no fixed limit.
+
 ### Other decisions
 
 - Evidence is gathered from a fixed checklist, not by an agent ([ADR 0001](docs/adr/0001-checklist-led-evidence-gathering.md)).
 - The LLM answers Reading Questions and the Verdict Table decides ([ADR 0002](docs/adr/0002-llm-answers-code-decides.md)).
 - An out-of-scope Rejection Reason ends the run with a "Reason Not Covered" notice and no Verdict.
 - A new Rejection Reason needs a new checklist, Reading Questions and Verdict Table rows, not a new pipeline.
-- Python. Free Groq model for the Reader by default, named in the README, with the provider swappable. Local embedding model. API keys are read from untracked local files.
+- Python. Free Groq model for the Reader by default, named in the README, with the provider swappable. A long rate-limit wait moves to the next model rather than sleeping, and results must record which model answered. Local embedding model. API keys are read from untracked local files.
 - The Rule Store records each rule's source and how strong that source is. The 60 month Moratorium, and the 30 September 2024 deadline for existing products, come from the Master Circular of 29 May 2024. The Regulations themselves were not read, so the 36 month limits rest on an insurer note and press, and the 96 month Moratorium rests on press.
 - A Waiting Period longer than the regulator's maximum is capped at that maximum.
 - A Transition Flag is raised when admission falls between 1 April and 30 September 2024 and the Verdict differs between Rule Versions.
@@ -194,6 +209,7 @@ There is no prior art, because this is a new codebase.
 **Link-Following Tests, 5-6 cases:**
 
 - Real policy wordings plus labelled synthetic certificates or letters, each with a planted trap.
+- Include at least one case where the records and policy use different names for an illness, and one where a required clause uses unusual wording.
 - Baseline: plain fixed-size chunk retrieval.
 
 **Report:** Verdict match, reason match, Cannot Tell rate, baseline comparison, trap catch rate, and each failure classified as document reading, retrieval, Reading Question, Verdict Table, or a case decided on fairness. Any change after the frozen run is reported as a change, and the original result stays in the report.

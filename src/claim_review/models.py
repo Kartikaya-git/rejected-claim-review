@@ -37,6 +37,7 @@ class CustomerFile:
     policy_certificate: str = ""
     hospital_summary: str = ""
     application_form: str = ""
+    unreadable: tuple[str, ...] = ()
 
     def documents(self) -> dict[str, str]:
         return {
@@ -52,6 +53,7 @@ class CustomerFile:
 class Passage:
     source: str
     text: str
+    location: str = ""
 
 
 @dataclass(frozen=True)
@@ -88,6 +90,8 @@ class ChecklistItem:
     required: bool = True
     choices: tuple[str, ...] = ()
     context: tuple[str, ...] = ()
+    search_query: str = ""
+    codes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -100,6 +104,7 @@ class ItemResult:
     quote: str | None = None
     source: str | None = None
     note: str | None = None
+    location: str | None = None
 
 
 @dataclass(frozen=True)

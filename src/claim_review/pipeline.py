@@ -1,3 +1,4 @@
+import sys
 from dataclasses import replace
 from datetime import date
 
@@ -17,9 +18,13 @@ from claim_review.models import (
     Review,
     Verdict,
 )
+from claim_review.policy_index import build_index
 from claim_review.reader import Reader, ReadingQuestion
 from claim_review.rules import RULE_VERSIONS, RuleVersion, active_rule_sets, rule_set
+from claim_review.search import Embedder, LocalEmbedder, PolicySearch
 from claim_review.verdict_table import Outcome, decide_pre_existing_disease, decide_waiting_period
+
+LONG_DOCUMENT_CHARS = 6000
 
 DECIDERS = {
     RejectionReason.WAITING_PERIOD: (decide_waiting_period, "specific_max_waiting_months"),
@@ -37,6 +42,33 @@ REJECTION_REASON_QUESTION = ReadingQuestion(
 
 def _candidates(sources: tuple[str, ...], documents: dict[str, str]) -> list[Passage]:
     return [Passage(name, documents[name]) for name in sources if documents[name].strip()]
+
+
+class Evidence:
+    """Gives the Reader whole short documents, and the relevant clauses of a long policy."""
+
+    def __init__(self, customer_file: CustomerFile, embedder: Embedder | None):
+        self.documents = customer_file.documents()
+        self.unreadable = customer_file.unreadable
+        self.search = None
+        policy = customer_file.policy_wording
+        if len(policy) > LONG_DOCUMENT_CHARS:
+            self.search = PolicySearch(build_index(policy), embedder or LocalEmbedder())
+
+    def passages(self, item: ChecklistItem) -> list[Passage]:
+        names = item.sources + item.context
+        if self.search is None or "policy_wording" not in names:
+            return _candidates(names, self.documents)
+        clauses = self.search.find(item, self.documents["rejection_letter"])
+        others = tuple(name for name in names if name != "policy_wording")
+        found = [Passage("policy_wording", c.text, f"clause {c.id}, page {c.page}") for c in clauses]
+        return found + _candidates(others, self.documents)
+
+    def location(self, source: str, quote: str) -> str | None:
+        if self.search is None or source != "policy_wording":
+            return None
+        clause = next((c for c in self.search.index.clauses if quote_in_source(quote, c.text)), None)
+        return f"clause {clause.id}, page {clause.page}" if clause else None
 
 
 def _pick(values_in_quote: set, stated) -> object | None:
@@ -73,18 +105,21 @@ def _evidence_problem(item: ChecklistItem, answer: Answer, documents: dict[str, 
     if answer.is_unclear or answer.is_not_found:
         return None
     if answer.source not in item.sources or not quote_in_source(answer.quote, documents[answer.source]):
-        return "Quote did not match the source."
+        return f"Quote did not match the source: {(answer.quote or '')[:120]}"
     if _proven_value(item, answer) is None:
         return "Value is not shown in the quote."
     return None
 
 
-def _check_item(item: ChecklistItem, documents: dict[str, str], reader: Reader) -> ItemResult:
+def _check_item(item: ChecklistItem, evidence: Evidence, reader: Reader) -> ItemResult:
+    documents = evidence.documents
     result = {"id": item.id, "label": item.label, "required": item.required}
     if not _candidates(item.sources, documents):
-        return ItemResult(status=ItemStatus.NOT_FOUND, note="Document not provided.", **result)
-    passages = _candidates(item.sources + item.context, documents)
-
+        unreadable = any(name in evidence.unreadable for name in item.sources)
+        note = "File has no readable text." if unreadable else "Document not provided."
+        return ItemResult(status=ItemStatus.NOT_FOUND, note=note, **result)
+    passages = evidence.passages(item)
+    print(f"Checking: {item.label}", file=sys.stderr, flush=True)
     question = ReadingQuestion(item.id, item.question, item.answer_type)
     answer = reader.answer(question, passages)
     problem = _evidence_problem(item, answer, documents)
@@ -99,7 +134,12 @@ def _check_item(item: ChecklistItem, documents: dict[str, str], reader: Reader) 
     if problem:
         return ItemResult(status=ItemStatus.NOT_FOUND, note=problem, **result)
     return ItemResult(
-        status=ItemStatus.FOUND, value=_proven_value(item, answer), quote=answer.quote, source=answer.source, **result
+        status=ItemStatus.FOUND,
+        value=_proven_value(item, answer),
+        quote=answer.quote,
+        source=answer.source,
+        location=evidence.location(answer.source, answer.quote),
+        **result,
     )
 
 
@@ -161,7 +201,7 @@ def _transition_flag(primary: Outcome, others: list[Outcome]) -> str | None:
     return None
 
 
-def review_claim(customer_file: CustomerFile, reader: Reader) -> Review:
+def review_claim(customer_file: CustomerFile, reader: Reader, embedder: Embedder | None = None) -> Review:
     documents = customer_file.documents()
     reason = _read_rejection_reason(documents, reader)
     if reason is None:
@@ -179,7 +219,8 @@ def review_claim(customer_file: CustomerFile, reader: Reader) -> Review:
             reason_not_covered=True,
         )
 
-    results = [_check_item(item, documents, reader) for item in checklist]
+    evidence = Evidence(customer_file, embedder)
+    results = [_check_item(item, evidence, reader) for item in checklist]
     by_id = {result.id: result for result in results}
     _flag_shared_quote(by_id)
 

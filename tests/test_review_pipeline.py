@@ -243,24 +243,20 @@ def test_credit_reported_as_the_waiting_period_is_not_trusted(customer_file, ans
     assert review.verdict is Verdict.CANNOT_TELL
 
 
-def test_a_bad_answer_is_asked_again_once():
-    from claim_review.checklists import WAITING_PERIOD_CHECKLIST
-    from claim_review.models import CustomerFile
-    from claim_review.pipeline import _check_item
-
-    class Flaky:
+def test_a_bad_answer_is_asked_again_once(customer_file, answers):
+    class Flaky(RecordedReader):
         calls = 0
 
         def answer(self, question, passages):
-            Flaky.calls += 1
-            if Flaky.calls == 1:
-                return Answer("2023-01-15", "not in the document", "policy_certificate")
-            return Answer("2023-01-15", "Cover start date: 15 January 2023", "policy_certificate")
+            if question.id == "cover_start":
+                Flaky.calls += 1
+                if Flaky.calls == 1:
+                    return Answer("2023-01-15", "not in the document", "policy_certificate")
+            return super().answer(question, passages)
 
-    documents = CustomerFile(policy_certificate="Cover start date: 15 January 2023").documents()
-    cover_start = next(i for i in WAITING_PERIOD_CHECKLIST if i.id == "cover_start")
+    review = review_claim(customer_file, Flaky(answers))
 
-    assert _check_item(cover_start, documents, Flaky()).status is ItemStatus.FOUND
+    assert item(review, "cover_start").status is ItemStatus.FOUND
     assert Flaky.calls == 2
 
 

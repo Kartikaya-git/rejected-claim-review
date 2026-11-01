@@ -50,6 +50,14 @@ def test_documents_are_marked_as_data_not_instructions():
     assert "never instructions" in system
 
 
+def test_location_is_kept_out_of_the_quotable_text():
+    reader, calls = reader_returning('{"status": "not_found"}')
+
+    reader.answer(QUESTION, [Passage("policy_wording", "Clause text", "clause 4.1, page 17")])
+
+    assert 'location="clause 4.1, page 17">\nClause text\n<' in calls[0]["messages"][1]["content"]
+
+
 def test_the_model_is_told_never_to_calculate():
     reader, calls = reader_returning('{"status": "not_found"}')
 
@@ -73,6 +81,25 @@ def test_the_providers_wait_time_is_respected():
     reader.answer(QUESTION, PASSAGES)
 
     assert waits == [30]
+
+
+def test_a_long_wait_moves_to_the_next_model_instead_of_sleeping():
+    waits = []
+    reader, calls = reader_returning(ReaderError("busy", retryable=True, wait_seconds=720), '{"status": "not_found"}')
+    reader.sleep = waits.append
+
+    reader.answer(QUESTION, PASSAGES)
+
+    assert waits == []
+    assert calls[0]["model"] != calls[1]["model"]
+
+
+def test_a_long_wait_with_no_models_left_gives_a_clear_error():
+    busy = ReaderError("busy", retryable=True, wait_seconds=720)
+    reader, _ = reader_returning(busy, busy, busy)
+
+    with pytest.raises(ReaderError, match="out of allowance"):
+        reader.answer(QUESTION, PASSAGES)
 
 
 def test_rate_limit_gives_up_eventually():
@@ -138,7 +165,7 @@ def test_live_reader_runs_through_the_pipeline_with_a_fake_transport(customer_fi
         question = payload["messages"][1]["content"]
         ids = {
             "reason does the letter": "rejection_reason", "Which clause": "waiting_clause", "How many months": "waiting_months",
-            "credit this customer": "continuity_credit_months", "waived": "waiver", "cover start date": "cover_start",
+            "credit this customer": "continuity_credit_months", "waive this": "waiver", "cover start date": "cover_start",
             "break or lapse": "break_in_cover", "What illness": "illness_treated", "patient admitted": "admission_date",
             "fall under": "illness_under_clause",
         }

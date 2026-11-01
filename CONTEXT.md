@@ -70,6 +70,18 @@ _Avoid_: Hops, plan, query list
 One entry on an Evidence Checklist, recorded in a Review as found with its source, or as Not Found.
 _Avoid_: Step, hop
 
+**Retry Hop**:
+One further search for a required Checklist Item that came back Not Found, using a query the LLM writes for that gap.
+_Avoid_: Agent loop, re-ranking
+
+**Illness Aliases**:
+Other names for the illness treated, such as the everyday name for a medical term, used only to search a policy.
+_Avoid_: Synonym expansion, query rewrite
+
+**Search Trace**:
+The record of what was searched for a Checklist Item, which clauses came back, and why the search stopped.
+_Avoid_: Log, hop history
+
 **Reading Question**:
 A narrow question an LLM answers from the documents, with a supporting quote or "unclear".
 _Avoid_: Prompt, judgement call

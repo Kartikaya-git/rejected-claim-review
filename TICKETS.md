@@ -47,18 +47,23 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 
 # 03 — Evidence from real policy PDFs
 
-**What to build:** a Review runs on a real text PDF policy wording. Every Checklist Item is searched using exact code lookup first, then keyword and embedding search combined with Reciprocal Rank Fusion.
+**What to build:** a Review runs on a real text PDF policy wording. Every Checklist Item is searched using exact code lookup first, then keyword and embedding search combined with Reciprocal Rank Fusion. Searches are refined by earlier answers and Illness Aliases, and a required item that is Not Found gets one Retry Hop.
 
 **Blocked by:** 01.
 
-**Status:** ready-for-agent
+**Status:** in progress; base search built, refinement next
 
-- [ ] Text PDFs are read with page locations, and files with no readable text are reported as unreadable
-- [ ] The Policy Index splits wordings by numbered clause and records exclusion codes
-- [ ] Exact codes are found by direct lookup
-- [ ] Differently worded clauses are found by the combined search
-- [ ] Each found Checklist Item shows its clause number and page
-- [ ] It works on policies from at least three insurers
+- [x] Text PDFs are read with page locations, and files with no readable text are reported as unreadable
+- [x] The Policy Index splits wordings by numbered clause and records exclusion codes
+- [x] Exact codes are found by direct lookup
+- [x] Differently worded clauses are found by the combined search
+- [x] Each found Checklist Item shows its clause number and page
+- [x] It works on policies from at least three insurers
+- [ ] Each Checklist Item keeps separate keyword and semantic queries
+- [ ] The illness treated and its Illness Aliases refine the searches that depend on them
+- [ ] A required item that is Not Found gets one Retry Hop, excluding clauses already seen
+- [ ] A retry with no new clauses stops without another LLM call
+- [ ] Each Checklist Item shows its Search Trace
 
 ---
 
@@ -75,7 +80,7 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 - [ ] Case input holds the facts, Rejection Reason and quoted clause, with the conclusion removed
 - [ ] The Checklists and Verdict Table are frozen after tuning, and the frozen cases are run once
 - [ ] Judgement Test results are compared with "the Customer always wins" and one plain LLM call
-- [ ] 5-6 Link-Following Tests use real policies with labelled synthetic traps, compared with plain chunk retrieval
+- [ ] 5-6 Link-Following Tests use real policies with labelled synthetic traps, including a different illness name and unusual clause wording, compared with plain chunk retrieval
 - [ ] The report gives Verdict match, reason match, Cannot Tell rate and trap catch rate
 - [ ] Each failure is classified by where it broke
 - [ ] Any change after the frozen run is reported, and the original result is kept
@@ -91,7 +96,7 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 **Status:** ready-for-agent
 
 - [ ] The page accepts the Customer File, with the application form optional
-- [ ] It shows the Verdict, Evidence Checklist with quotes, date checks, Rule Versions, any Transition Flag and next step
+- [ ] It shows the Verdict, Evidence Checklist with quotes, Search Trace, date checks, Rule Versions, any Transition Flag and next step
 - [ ] It states that this is a first-pass review, not advice or a decision
 - [ ] The Advisor can accept or correct the Review, and that choice is saved locally
 - [ ] The public repo holds no insurer PDFs, real names or API keys

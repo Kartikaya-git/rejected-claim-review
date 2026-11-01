@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from datetime import date, datetime
 
 MONTH_WORDS = {
@@ -16,11 +17,24 @@ DATE_PATTERN = re.compile(
 
 
 def _normalise(text: str) -> str:
-    return " ".join(text.split())
+    """PDF extraction splits and joins words, so spaces are ignored. Every other character must match."""
+    return "".join(unicodedata.normalize("NFKC", text).split())
 
 
 def quote_in_source(quote: str | None, source_text: str) -> bool:
-    return bool(quote and quote.strip()) and _normalise(quote) in _normalise(source_text)
+    """A quote shortened with dots passes only if each part appears, in order, in the source."""
+    if not quote or not quote.strip():
+        return False
+    parts = [_normalise(part) for part in re.split(r"\.{3,}|\u2026", quote)]
+    parts = [part for part in parts if part]
+    source = _normalise(source_text)
+    position = 0
+    for part in parts:
+        position = source.find(part, position)
+        if position < 0:
+            return False
+        position += len(part)
+    return bool(parts)
 
 
 def dates_in(text: str) -> set[date]:
