@@ -89,8 +89,10 @@ class PolicySearch:
         scores = [_cosine(vector, target) for vector in self._vectors]
         return sorted(range(len(scores)), key=lambda i: -scores[i])[:SEARCH_DEPTH]
 
-    def hybrid_ranking(self, query: str) -> list[int]:
-        return reciprocal_rank_fusion([self.keyword_ranking(query), self.embedding_ranking(query)])
+    def hybrid_ranking(self, keyword_query: str, semantic_query: str | None = None) -> list[int]:
+        return reciprocal_rank_fusion(
+            [self.keyword_ranking(keyword_query), self.embedding_ranking(semantic_query or keyword_query)]
+        )
 
     def _exact(self, item: ChecklistItem, letter: str) -> list[Clause]:
         found = [self.index.by_code(code) for code in item.codes]
@@ -103,14 +105,23 @@ class PolicySearch:
         found = [self.index.by_id(ref) for ref in references]
         return [clause for clause in found if clause][:MAX_FOLLOWED_REFERENCES]
 
-    def find(self, item: ChecklistItem, letter: str = "") -> list[Clause]:
+    def find(
+        self,
+        item: ChecklistItem,
+        letter: str = "",
+        refinement: str = "",
+        query: str | None = None,
+        exclude: tuple[Clause, ...] = (),
+    ) -> list[Clause]:
         """Exact references first, then what they point to, then the best search results."""
-        exact = self._exact(item, letter)
-        ranked = [self.index.clauses[i] for i in self.hybrid_ranking(item.search_query or item.question)]
+        semantic = query or f"{item.search_query or item.question} {refinement}".strip()
+        keywords = query or f"{item.keywords or item.search_query or item.question} {refinement}".strip()
+        exact = [] if query else self._exact(item, letter)
+        ranked = [self.index.clauses[i] for i in self.hybrid_ranking(keywords, semantic)]
         selected: list[Clause] = []
         total = 0
         for clause in exact + self._followed(exact) + ranked:
-            if clause in selected or len(selected) == MAX_CLAUSES:
+            if clause in selected or clause in exclude or len(selected) == MAX_CLAUSES:
                 continue
             if total + len(clause.text) > MAX_TOTAL_CHARS:
                 continue

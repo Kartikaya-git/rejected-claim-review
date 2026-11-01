@@ -18,13 +18,20 @@ from claim_review.models import (
     Review,
     Verdict,
 )
-from claim_review.policy_index import build_index
+from claim_review.policy_index import Clause, build_index
 from claim_review.reader import Reader, ReadingQuestion
 from claim_review.rules import RULE_VERSIONS, RuleVersion, active_rule_sets, rule_set
 from claim_review.search import Embedder, LocalEmbedder, PolicySearch
 from claim_review.verdict_table import Outcome, decide_pre_existing_disease, decide_waiting_period
 
 LONG_DOCUMENT_CHARS = 6000
+
+ILLNESS_ALIASES_QUESTION = ReadingQuestion(
+    "illness_aliases",
+    "List other names for this illness, including its everyday name and medical name, as a short comma separated "
+    "list in value. These only guide a search. Quote is not needed.",
+    AnswerType.TEXT,
+)
 
 DECIDERS = {
     RejectionReason.WAITING_PERIOD: (decide_waiting_period, "specific_max_waiting_months"),
@@ -51,24 +58,58 @@ class Evidence:
         self.documents = customer_file.documents()
         self.unreadable = customer_file.unreadable
         self.search = None
+        self.illness_terms = ""
         policy = customer_file.policy_wording
         if len(policy) > LONG_DOCUMENT_CHARS:
             self.search = PolicySearch(build_index(policy), embedder or LocalEmbedder())
 
-    def passages(self, item: ChecklistItem) -> list[Passage]:
-        names = item.sources + item.context
-        if self.search is None or "policy_wording" not in names:
-            return _candidates(names, self.documents)
-        clauses = self.search.find(item, self.documents["rejection_letter"])
-        others = tuple(name for name in names if name != "policy_wording")
-        found = [Passage("policy_wording", c.text, f"clause {c.id}, page {c.page}") for c in clauses]
-        return found + _candidates(others, self.documents)
+    def _others(self, item: ChecklistItem) -> list[Passage]:
+        return _candidates(tuple(n for n in item.sources + item.context if n != "policy_wording"), self.documents)
+
+    def searches_policy(self, item: ChecklistItem) -> bool:
+        return self.search is not None and "policy_wording" in item.sources + item.context
+
+    def passages(self, item: ChecklistItem) -> tuple[list[Passage], list[Clause], list[str]]:
+        """Passages to read, the clauses searched, and a Search Trace."""
+        if not self.searches_policy(item):
+            return _candidates(item.sources + item.context, self.documents), [], []
+        refinement = self.illness_terms if item.uses_illness else ""
+        clauses = self.search.find(item, self.documents["rejection_letter"], refinement)
+        return self._as_passages(clauses) + self._others(item), clauses, [_trace_step(item.label, refinement, clauses)]
+
+    def retry(self, item: ChecklistItem, query: str, seen: list[Clause]) -> tuple[list[Passage], list[Clause]]:
+        clauses = self.search.find(item, query=query, exclude=tuple(seen))
+        return self._as_passages(clauses) + self._others(item), clauses
+
+    def _as_passages(self, clauses: list[Clause]) -> list[Passage]:
+        return [Passage("policy_wording", c.text, f"clause {c.id}, page {c.page}") for c in clauses]
+
+    def learn_illness(self, illness: str, reader: Reader) -> None:
+        if self.search is None:
+            return
+        aliases = reader.answer(ILLNESS_ALIASES_QUESTION, [Passage("illness_treated", illness)])
+        self.illness_terms = " ".join(filter(None, [illness, aliases.value]))
 
     def location(self, source: str, quote: str) -> str | None:
         if self.search is None or source != "policy_wording":
             return None
         clause = next((c for c in self.search.index.clauses if quote_in_source(quote, c.text)), None)
         return f"clause {clause.id}, page {clause.page}" if clause else None
+
+
+def _trace_step(label: str, refinement: str, clauses: list[Clause]) -> str:
+    found = ", ".join(f"clause {c.id}" for c in clauses) or "nothing"
+    terms = f" with {refinement}" if refinement else ""
+    return f"Searched for {label}{terms}: {found}"
+
+
+def _gap_question(item: ChecklistItem) -> ReadingQuestion:
+    return ReadingQuestion(
+        "refined_query",
+        f"A health insurance policy search for '{item.label}' found nothing. Write one short search query, under 12 "
+        "words, using other wording an insurer might use for this. Put it in value.",
+        AnswerType.TEXT,
+    )
 
 
 def _pick(values_in_quote: set, stated) -> object | None:
@@ -111,6 +152,19 @@ def _evidence_problem(item: ChecklistItem, answer: Answer, documents: dict[str, 
     return None
 
 
+def _read(
+    item: ChecklistItem, passages: list[Passage], documents: dict[str, str], reader: Reader
+) -> tuple[Answer, str | None]:
+    """Asks once, and once more if the answer fails its evidence check."""
+    question = ReadingQuestion(item.id, item.question, item.answer_type)
+    answer = reader.answer(question, passages)
+    problem = _evidence_problem(item, answer, documents)
+    if problem:
+        answer = reader.answer(question, passages)
+        problem = _evidence_problem(item, answer, documents)
+    return answer, problem
+
+
 def _check_item(item: ChecklistItem, evidence: Evidence, reader: Reader) -> ItemResult:
     documents = evidence.documents
     result = {"id": item.id, "label": item.label, "required": item.required}
@@ -118,14 +172,20 @@ def _check_item(item: ChecklistItem, evidence: Evidence, reader: Reader) -> Item
         unreadable = any(name in evidence.unreadable for name in item.sources)
         note = "File has no readable text." if unreadable else "Document not provided."
         return ItemResult(status=ItemStatus.NOT_FOUND, note=note, **result)
-    passages = evidence.passages(item)
+
     print(f"Checking: {item.label}", file=sys.stderr, flush=True)
-    question = ReadingQuestion(item.id, item.question, item.answer_type)
-    answer = reader.answer(question, passages)
-    problem = _evidence_problem(item, answer, documents)
-    if problem:
-        answer = reader.answer(question, passages)
-        problem = _evidence_problem(item, answer, documents)
+    passages, seen, trace = evidence.passages(item)
+    answer, problem = _read(item, passages, documents, reader)
+
+    if item.required and evidence.searches_policy(item) and (answer.is_not_found or problem):
+        refined = reader.answer(_gap_question(item), [Passage("gap", item.label)])
+        more, new_clauses = evidence.retry(item, refined.value or item.label, seen) if refined.value else ([], [])
+        if new_clauses:
+            trace.append(_trace_step(item.label, refined.value, new_clauses))
+            answer, problem = _read(item, more, documents, reader)
+        else:
+            trace.append(f"Retry Hop with {refined.value}: no new clauses, stopped")
+    result["search_trace"] = tuple(trace)
 
     if answer.is_unclear:
         return ItemResult(status=ItemStatus.UNCLEAR, **result)
@@ -220,7 +280,11 @@ def review_claim(customer_file: CustomerFile, reader: Reader, embedder: Embedder
         )
 
     evidence = Evidence(customer_file, embedder)
-    results = [_check_item(item, evidence, reader) for item in checklist]
+    results = []
+    for item in checklist:
+        results.append(_check_item(item, evidence, reader))
+        if item.id == "illness_treated" and results[-1].status is ItemStatus.FOUND:
+            evidence.learn_illness(results[-1].value, reader)
     by_id = {result.id: result for result in results}
     _flag_shared_quote(by_id)
 

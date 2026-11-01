@@ -186,6 +186,7 @@ def test_a_long_policy_sends_clauses_to_the_reader_and_shows_the_location(long_f
     answers["waiting_clause"] = Answer("2.1", "Specific waiting period (Code-Excl02)", "policy_wording")
     answers["waiting_months"] = Answer("24", "excluded for 24 months", "policy_wording")
     answers["rejection_reason"] = Answer("waiting_period", "kidney stones have a 24 month waiting period", "rejection_letter")
+    answers["illness_aliases"] = Answer("kidney stones")
     reader = SearchSpy(answers)
 
     review = review_claim(long_file, reader, WordEmbedder())
@@ -208,3 +209,112 @@ def test_unreadable_document_is_named_on_the_review(customer_file, answers):
     admission = next(i for i in review.items if i.id == "admission_date")
     assert admission.status is ItemStatus.NOT_FOUND
     assert "no readable text" in admission.note
+
+
+class ScriptedReader(RecordedReader):
+    """Answers from a dict, but lets a test decide by what the Reader was shown."""
+
+    def __init__(self, answers, waiting_answer):
+        super().__init__(answers)
+        self.waiting_answer = waiting_answer
+        self.asked = []
+
+    def answer(self, question, passages):
+        self.asked.append(question.id)
+        if question.id == "waiting_months":
+            return self.waiting_answer(passages)
+        return super().answer(question, passages)
+
+
+def retry_answers(answers):
+    answers["waiting_clause"] = Answer("2.1", "Specific waiting period (Code-Excl02)", "policy_wording")
+    answers["rejection_reason"] = Answer("waiting_period", "kidney stones have a 24 month waiting period", "rejection_letter")
+    answers["illness_aliases"] = Answer("kidney stones, urolithiasis")
+    answers["refined_query"] = Answer("credit for prior cover earlier continuous cover")
+    return answers
+
+
+def found_on_second_search():
+    calls = []
+
+    def answer(passages):
+        calls.append(passages)
+        return Answer("24", "excluded for 24 months", "policy_wording") if len(calls) > 1 else Answer.not_found()
+
+    return answer
+
+
+def test_required_item_gets_one_retry_with_a_new_query(long_file, answers):
+    reader = ScriptedReader(retry_answers(answers), found_on_second_search())
+
+    review = review_claim(long_file, reader, WordEmbedder())
+
+    result = next(i for i in review.items if i.id == "waiting_months")
+    assert result.status is ItemStatus.FOUND
+    assert reader.asked.count("waiting_months") == 2
+    assert any("credit for prior cover" in step.lower() for step in result.search_trace)
+
+
+def test_retry_with_no_new_clauses_stops_without_asking_again(long_file, answers):
+    reader = ScriptedReader(retry_answers(answers), lambda passages: Answer.not_found())
+    file = replace(long_file, policy_wording="1.1 Hospital means a place for inpatient care of ill people.\n" * 200)
+
+    review = review_claim(file, reader, WordEmbedder())
+
+    result = next(i for i in review.items if i.id == "waiting_months")
+    assert result.status is ItemStatus.NOT_FOUND
+    assert reader.asked.count("waiting_months") == 1
+    assert any("no new clauses" in step.lower() for step in result.search_trace)
+
+
+def test_only_one_retry_is_made(long_file, answers):
+    reader = ScriptedReader(retry_answers(answers), lambda passages: Answer.not_found())
+
+    review_claim(long_file, reader, WordEmbedder())
+
+    assert reader.asked.count("waiting_months") <= 2
+
+
+def test_optional_items_do_not_retry(long_file, answers):
+    answers = retry_answers(answers)
+    answers["waiting_months"] = Answer("24", "excluded for 24 months", "policy_wording")
+    asked = []
+
+    class Spy(RecordedReader):
+        def answer(self, question, passages):
+            asked.append(question.id)
+            return super().answer(question, passages)
+
+    review_claim(long_file, Spy(answers), WordEmbedder())
+
+    assert asked.count("waiver") == 1
+
+
+def test_illness_and_aliases_refine_dependent_searches(long_file, answers):
+    answers = retry_answers(answers)
+    answers["waiting_months"] = Answer("24", "excluded for 24 months", "policy_wording")
+
+    review = review_claim(long_file, RecordedReader(answers), WordEmbedder())
+
+    trace = next(i for i in review.items if i.id == "waiting_months").search_trace
+    assert any("urolithiasis" in step for step in trace)
+    assert any("clause 2.1" in step for step in trace)
+
+
+def test_short_documents_need_no_aliases_or_search(customer_file, answers):
+    answers.pop("rejection_basis", None)
+
+    review = review_claim(customer_file, RecordedReader(answers))
+
+    assert review.verdict is Verdict.REASON_SUPPORTED
+
+
+def test_keyword_and_semantic_queries_are_separate():
+    search_ = search()
+    queries = []
+    original = search_.keyword_ranking
+    search_.keyword_ranking = lambda query: queries.append(query) or original(query)
+
+    search_.find(ChecklistItem("x", "X", "?", AnswerType.TEXT, ("policy_wording",), search_query="meaning query", keywords="exact terms"))
+
+    assert queries == ["exact terms"]

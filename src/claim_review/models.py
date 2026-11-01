@@ -91,7 +91,9 @@ class ChecklistItem:
     choices: tuple[str, ...] = ()
     context: tuple[str, ...] = ()
     search_query: str = ""
+    keywords: str = ""
     codes: tuple[str, ...] = ()
+    uses_illness: bool = False
 
 
 @dataclass(frozen=True)
@@ -105,6 +107,7 @@ class ItemResult:
     source: str | None = None
     note: str | None = None
     location: str | None = None
+    search_trace: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

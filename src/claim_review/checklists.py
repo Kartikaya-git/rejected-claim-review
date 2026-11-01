@@ -4,12 +4,21 @@ POLICY = ("policy_wording", "policy_certificate")
 
 WAITING_PERIOD_CHECKLIST = (
     ChecklistItem(
+        "illness_treated",
+        "Illness treated",
+        "What illness was treated in this admission?",
+        AnswerType.TEXT,
+        ("hospital_summary",),
+    ),
+    ChecklistItem(
         "waiting_clause",
         "Waiting Period clause",
         "Which clause sets the waiting period cited in the rejection letter? Give its number or title.",
         AnswerType.TEXT,
         POLICY,
         search_query="specific waiting period excluded until months of continuous cover",
+        keywords="specific waiting period months excluded list",
+        uses_illness=True,
         codes=("Excl02",),
     ),
     ChecklistItem(
@@ -20,6 +29,8 @@ WAITING_PERIOD_CHECKLIST = (
         AnswerType.MONTHS,
         POLICY,
         search_query="specific waiting period months excluded list of illnesses",
+        keywords="waiting period months exclusion",
+        uses_illness=True,
         codes=("Excl02",),
     ),
     ChecklistItem(
@@ -40,6 +51,7 @@ WAITING_PERIOD_CHECKLIST = (
         POLICY,
         required=False,
         search_query="waiver of waiting period reduced optional cover add-on",
+        keywords="waiver reduction waiting period optional cover",
     ),
     ChecklistItem(
         "cover_start",
@@ -57,13 +69,6 @@ WAITING_PERIOD_CHECKLIST = (
         required=False,
     ),
     ChecklistItem(
-        "illness_treated",
-        "Illness treated",
-        "What illness was treated in this admission?",
-        AnswerType.TEXT,
-        ("hospital_summary",),
-    ),
-    ChecklistItem(
         "admission_date",
         "Admission date",
         "On what date was the patient admitted?",
@@ -79,6 +84,8 @@ WAITING_PERIOD_CHECKLIST = (
         ("policy_wording", "hospital_summary"),
         context=("rejection_letter",),
         search_query="specific waiting period list of illnesses and treatments",
+        keywords="waiting period list illnesses treatments",
+        uses_illness=True,
         codes=("Excl02",),
     ),
 )
@@ -103,6 +110,7 @@ PRE_EXISTING_DISEASE_CHECKLIST = (
         AnswerType.TEXT,
         ("policy_wording",),
         search_query="pre-existing disease means condition diagnosed by a physician months prior to commencement",
+        keywords="pre-existing condition disease means diagnosed physician",
     ),
     ChecklistItem(
         "ped_exclusion",
@@ -131,6 +139,7 @@ PRE_EXISTING_DISEASE_CHECKLIST = (
         ("policy_wording",),
         required=False,
         search_query="moratorium period continuous coverage no look back",
+        keywords="moratorium",
     ),
     _SHARED["continuity_credit_months"],
     _SHARED["waiver"],
