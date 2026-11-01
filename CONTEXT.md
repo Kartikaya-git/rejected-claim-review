@@ -1,0 +1,91 @@
+# Rejected Health Claim Review
+
+A first-pass review of rejected Indian health insurance claims, so that a claims advisor can see whether the insurer's stated reason holds up against the policy and the customer's documents.
+
+## Language
+
+### People
+
+**Claims Advisor**:
+A person at an insurance broker who helps the broker's own Customers pursue rejected claims, and who makes the final decision on every Review.
+_Avoid_: User, agent, reviewer
+
+**Customer**:
+A policyholder of the broker, or their family member, whose claim was rejected.
+_Avoid_: Patient, client, claimant
+
+**Advisor Decision**:
+The Claims Advisor's recorded acceptance or correction of a Review, which is the only output used with a Customer.
+_Avoid_: Approval, sign-off
+
+### Rules
+
+**Rule Version**:
+A regulator rule with the dates it applied from and until, such as the maximum Waiting Period for a Pre-Existing Disease.
+_Avoid_: Current rule, policy rule
+
+**Moratorium**:
+The months of continuous cover after which an insurer cannot reject on these grounds, except for proven fraud.
+_Avoid_: Lock-in, grace period
+
+**Transition Flag**:
+A warning on a Review that the Verdict would change depending on which Rule Version applies.
+_Avoid_: Confidence score, risk alert
+
+### Claims
+
+**Rejection Reason**:
+The ground the insurer states for refusing a claim. Only Pre-Existing Disease and Waiting Period are in scope.
+_Avoid_: Denial code, rejection type
+
+**Pre-Existing Disease**:
+A condition the insurer says began before cover started, or was not declared when the policy was bought.
+_Avoid_: PED, prior illness
+
+**Waiting Period**:
+A stretch of continuous cover that must pass before the policy pays for a given illness or treatment.
+_Avoid_: Cooling period, lock-in
+
+**Review**:
+The tool's first-pass assessment of one rejected claim, for a Claims Advisor to accept or correct.
+_Avoid_: Decision, adjudication, ruling
+
+**Verdict**:
+The conclusion of a Review, based only on the Customer File: Reason Supported, Reason Not Supported, or Cannot Tell.
+_Avoid_: Insurer right, insurer wrong, win probability
+
+**Evidence Checklist**:
+The fixed list of items that must be looked for when reviewing a given Rejection Reason.
+_Avoid_: Hops, plan, query list
+
+**Checklist Item**:
+One entry on an Evidence Checklist, recorded in a Review as found with its source, or as Not Found.
+_Avoid_: Step, hop
+
+**Reading Question**:
+A narrow question an LLM answers from the documents, with a supporting quote or "unclear".
+_Avoid_: Prompt, judgement call
+
+**Verdict Table**:
+The fixed rules that turn Checklist Items, Reading Question answers and exact date checks into a Verdict.
+_Avoid_: Decision logic, scoring model
+
+### Testing
+
+**Judgement Test**:
+A case built from a real ombudsman award or court order, with its conclusion removed, that checks whether a Review reaches the same result for the same reason.
+_Avoid_: Real test, accuracy test
+
+**Link-Following Test**:
+A case built from a real policy wording plus a labelled synthetic document, with a planted trap, that checks whether a Review finds the clause a plain search would miss.
+_Avoid_: Synthetic test, retrieval test
+
+### Documents
+
+**Customer File**:
+The documents the Customer can give the Claims Advisor: rejection letter, policy wording, policy certificate, hospital records and bills, and the application form if available.
+_Avoid_: Claim bundle, case file
+
+**Insurer-Only Evidence**:
+Material held only by the insurer, such as an investigator's report, its doctor's opinion or internal claim notes.
+_Avoid_: Internal file

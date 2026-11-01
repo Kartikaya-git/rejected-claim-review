@@ -1,0 +1,13 @@
+[project]
+name = "claim-review"
+version = "0.1.0"
+description = "First-pass review of rejected Indian health insurance claims"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

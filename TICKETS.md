@@ -1,0 +1,98 @@
+# Tickets
+
+Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is the source of truth for the build.
+
+**Order:** 01 first, then 02 and 03 in either order, then 04, then 05.
+
+**Cut line if time runs out:** skip 05's Review Screen first, then 03's hybrid search, using the clauses quoted in each case. In that case 04 is no longer blocked by 03, and its Link-Following Tests are dropped. The repo and README are still needed if a prototype is submitted.
+
+---
+
+# 01 — First working Review with a live Reader
+
+**What to build:** a Claims Advisor gives a Waiting Period Customer File as pasted text and receives a Review with a Verdict, verified quotes and an exact date check. The Reader uses a free OpenRouter model, and automated tests use recorded answers.
+
+**Blocked by:** None — can start immediately.
+
+**Status:** done (one live run on a synthetic case reached the expected Verdict)
+
+- [x] A Review Pipeline accepts a Customer File and returns a Review
+- [x] Reading Questions return an answer with a quote and source, or "unclear"
+- [x] A quote that fails the word-for-word check makes its Checklist Item Not Found
+- [x] Cover length is calculated by the Date Checker, never by the LLM
+- [x] The Verdict Table gives all three Verdicts and names the row that applied
+- [x] An out-of-scope Rejection Reason gives Reason Not Covered and no Verdict
+- [x] Behaviour tests run through the pipeline with recorded answers
+- [x] The API key is read from an untracked local file
+
+---
+
+# 02 — Dated rules and Pre-Existing Disease
+
+**What to build:** a Review of a Pre-Existing Disease rejection works, uses the Rule Versions in force for the claim's dates, and raises a Transition Flag when the Verdict would change under another Rule Version.
+
+**Blocked by:** 01.
+
+**Status:** ready-for-agent
+
+- [ ] The 2024 Waiting Period cap, Moratorium and their effective dates are confirmed from the primary IRDAI text
+- [ ] The Rule Store holds dated Rule Versions with sources, and adding one leaves the others unchanged
+- [ ] The Pre-Existing Disease Evidence Checklist and Verdict Table rows work
+- [ ] Each Review shows the Rule Versions used
+- [ ] An older claim uses the older Rule Version
+- [ ] A contested transition raises a Transition Flag
+- [ ] Missing Customer File evidence gives a next step, such as requesting the evidence the insurer relied on
+
+---
+
+# 03 — Evidence from real policy PDFs
+
+**What to build:** a Review runs on a real text PDF policy wording. Every Checklist Item is searched using exact code lookup first, then keyword and embedding search combined with Reciprocal Rank Fusion.
+
+**Blocked by:** 01.
+
+**Status:** ready-for-agent
+
+- [ ] Text PDFs are read with page locations, and files with no readable text are reported as unreadable
+- [ ] The Policy Index splits wordings by numbered clause and records exclusion codes
+- [ ] Exact codes are found by direct lookup
+- [ ] Differently worded clauses are found by the combined search
+- [ ] Each found Checklist Item shows its clause number and page
+- [ ] It works on policies from at least three insurers
+
+---
+
+# 04 — Evaluation and failure report
+
+**What to build:** a report showing how the tool performs on unseen real cases and planted traps, compared with baselines, with every failure explained.
+
+**Blocked by:** 02, 03.
+
+**Status:** ready-for-agent
+
+- [ ] 4-5 tuning cases and 10-12 frozen cases are saved before any run, from ombudsman awards and consumer commission orders
+- [ ] Cases are anonymised, link to their source, and mix Customer wins and insurer wins
+- [ ] Case input holds the facts, Rejection Reason and quoted clause, with the conclusion removed
+- [ ] The Checklists and Verdict Table are frozen after tuning, and the frozen cases are run once
+- [ ] Judgement Test results are compared with "the Customer always wins" and one plain LLM call
+- [ ] 5-6 Link-Following Tests use real policies with labelled synthetic traps, compared with plain chunk retrieval
+- [ ] The report gives Verdict match, reason match, Cannot Tell rate and trap catch rate
+- [ ] Each failure is classified by where it broke
+- [ ] Any change after the frozen run is reported, and the original result is kept
+
+---
+
+# 05 — Review Screen and public repo
+
+**What to build:** a Claims Advisor uploads a Customer File on a simple page, sees the Review and records an Advisor Decision. A reviewer can find, run and understand the project from a public repo.
+
+**Blocked by:** 03 for the Review Screen, 04 for the final README.
+
+**Status:** ready-for-agent
+
+- [ ] The page accepts the Customer File, with the application form optional
+- [ ] It shows the Verdict, Evidence Checklist with quotes, date checks, Rule Versions, any Transition Flag and next step
+- [ ] It states that this is a first-pass review, not advice or a decision
+- [ ] The Advisor can accept or correct the Review, and that choice is saved locally
+- [ ] The public repo holds no insurer PDFs, real names or API keys
+- [ ] The README covers how to run it, the model used, the examples tested and where it fails

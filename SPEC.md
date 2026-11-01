@@ -1,0 +1,214 @@
+# Rejected Health Claim Review: Spec
+
+Vocabulary follows [CONTEXT.md](CONTEXT.md). Design decisions are in [docs/adr](docs/adr).
+
+**Jurisdiction:** India. **Status:** ready for tickets.
+
+## Problem Statement
+
+A Claims Advisor at an insurance broker helps the broker's own Customers pursue rejected health insurance claims. When a claim is rejected, the Advisor must work out whether the insurer's stated Rejection Reason holds up. To do that, they read the rejection letter, a long policy wording, the policy certificate and the hospital records, then cross-check them.
+
+This is slow and easy to get wrong. The relevant facts sit in different documents and in clauses that do not always point to each other. A waiver in a certificate or an add-on that shortens a Waiting Period is easy to miss. Regulator limits such as the Moratorium also change over time, so the right answer can depend on dates.
+
+India saw about 3.26 crore health claims in FY2024-25, with about 8% rejected, which is roughly 7,000 rejections a day. Reported ombudsman figures say most health complaints concern rejected claims. Those figures come from secondary coverage and must be confirmed against primary reports before they appear in the brief. We have no measure of Advisor time spent per claim.
+
+## Solution
+
+A first-pass Review tool for the Claims Advisor. The Advisor gives it the Customer File, and it returns a Verdict: Reason Supported, Reason Not Supported, or Cannot Tell. The Verdict is based only on the Customer File, so the tool never says that the insurer is right or wrong.
+
+Each Review shows the Evidence Checklist, with every Checklist Item either found with its quote and location, or marked Not Found. It also shows exact date checks, the Rule Versions used, any Transition Flag, the Verdict Table row that applied, and a suggested next step such as asking the insurer for the evidence it relied on.
+
+The Claims Advisor then accepts or corrects the Review. That Advisor Decision is the only output used with a Customer. The tool prepares evidence, the Advisor decides, and the broker stands behind the decision.
+
+## User Stories
+
+### Starting a Review
+
+1. As a Claims Advisor, I want to upload a rejection letter, policy wording, policy certificate and hospital summary, so that the tool can review the whole Customer File.
+2. As a Claims Advisor, I want to optionally add the application form, so that declarations can be checked when I have it.
+3. As a Claims Advisor, I want to paste text instead of uploading a file, so that I can use content I already have in text form.
+4. As a Claims Advisor, I want the tool to tell me when a file has no readable text, so that I know a scan was not read rather than assuming it was checked.
+5. As a Claims Advisor, I want a Review to still run when a document is missing, so that I can see what can be concluded and what is lacking.
+6. As a Claims Advisor, I want the tool to identify the Rejection Reason from the letter, so that I do not have to classify it first.
+7. As a Claims Advisor, I want to be told when a Rejection Reason is outside scope, so that I do not rely on a Review the tool cannot perform.
+
+### Evidence
+
+8. As a Claims Advisor, I want every Checklist Item for the Rejection Reason to be looked for on every Review, so that nothing is skipped.
+9. As a Claims Advisor, I want each found item to show its quote, document and location, so that I can check it in seconds.
+10. As a Claims Advisor, I want missing items shown as Not Found, so that I can see what evidence is absent.
+11. As a Claims Advisor, I want the tool to look for waivers and reductions in the certificate and add-ons, so that a hidden term is not missed.
+12. As a Claims Advisor, I want continuity benefits and Moratorium to be checked, so that long continuous cover is taken into account.
+13. As a Claims Advisor, I want clauses located by exclusion code when one exists, so that exact references are found reliably.
+14. As a Claims Advisor, I want clauses found even when worded differently across insurers, so that the tool works across policies.
+15. As an auditor, I want a quote shown only if it matches the source text exactly, so that no invented wording appears in a Review.
+
+### Judgement and Verdict
+
+16. As a Claims Advisor, I want the tool to answer narrow Reading Questions with quotes, so that I can see the basis of each judgement.
+17. As a Claims Advisor, I want the tool to say "unclear" when the documents do not settle a Reading Question, so that uncertainty is not hidden.
+18. As a Claims Advisor, I want cover length and waiting periods calculated exactly, so that date arithmetic can be trusted.
+19. As a Claims Advisor, I want to see which Verdict Table row applied, so that I understand why the Verdict was reached.
+20. As a Claims Advisor, I want Cannot Tell to name what is missing or unclear, so that I know what to ask for next.
+21. As a Claims Advisor, I want a suggested next step on each Review, so that I can act on it quickly.
+22. As a Claims Advisor, I want the language of the Review to avoid saying the insurer is right or wrong, so that it does not overstate what the Customer File shows.
+23. As an auditor, I want the same Reading Question answers and dates to always produce the same Verdict, so that Reviews are repeatable.
+
+### Changing rules
+
+24. As a Claims Advisor, I want each Review to show the Rule Versions it used, so that I know which rules applied.
+25. As a Claims Advisor, I want the Rule Version chosen by the claim's dates, so that older claims are not judged by newer rules.
+26. As a Claims Advisor, I want a Transition Flag when the Verdict would change under another applicable Rule Version, so that I check that claim carefully.
+27. As a maintainer, I want to add a Rule Version without changing old ones, so that earlier Reviews stay reproducible.
+28. As a maintainer, I want to add a checklist for a new Rejection Reason, so that scope can grow without a new system.
+
+### Human decision
+
+29. As a Claims Advisor, I want to accept or correct a Review, so that the decision remains mine.
+30. As a Claims Advisor, I want a clear notice that this is a first-pass review and not advice or a decision, so that nobody mistakes its status.
+31. As a broker, I want each Advisor Decision recorded, so that there is a record of who decided what.
+
+### Evaluation
+
+32. As an assignment reviewer, I want results on unseen cases run once, so that the score has not been tuned to the answers.
+33. As an assignment reviewer, I want Judgement Test results compared with baselines, so that I can see if the tool adds value.
+34. As an assignment reviewer, I want Link-Following Test results compared with plain retrieval, so that I can see if the search design works.
+35. As an assignment reviewer, I want every failure explained by where it broke, so that I can judge the system's weak points.
+36. As an assignment reviewer, I want synthetic material labelled, so that I know what is real.
+37. As an assignment reviewer, I want each test case to link to its public source, so that I can check it.
+
+## Implementation Decisions
+
+### Modules
+
+- **Document Reader:** turns text PDFs and pasted text into text with locations, and reports a file with no readable text as unreadable. There is no OCR.
+- **Policy Index:** splits a policy wording by its numbered clauses, keeping clause number and page, and records any exclusion codes. This is the only place that knows how a policy is structured.
+- **Evidence Finder:** given a Checklist Item and the Customer File, returns candidate passages. Exact code lookup runs first, then keyword and local embedding search are combined with Reciprocal Rank Fusion.
+- **Evidence Checklists:** one fixed checklist per Rejection Reason, kept as data.
+- **Reader:** the only module that calls the LLM. It answers Reading Questions from candidate passages and returns an answer, a quote and a source, or "unclear".
+- **Quote Verifier:** confirms each quote appears word for word in its source. A failed quote makes the item Not Found.
+- **Date Checker:** performs all date and month calculations in code.
+- **Rule Store:** dated Rule Versions, one record per rule and period, each with its source.
+- **Verdict Table:** fixed rules per Rejection Reason, turning evidence, answers and date checks into a Verdict, plus the row that applied. No LLM is involved.
+- **Review Pipeline:** the single entry point. It takes a Customer File and returns a Review.
+- **Evaluation Runner:** runs test cases through the Review Pipeline and baselines, and writes the report.
+- **Review Screen:** a small Streamlit page for uploading a Customer File, viewing the Review and recording an Advisor Decision.
+
+### Pre-Existing Disease Evidence Checklist
+
+1. Policy definition of Pre-Existing Disease
+2. Exclusion clause and its Waiting Period
+3. Moratorium clause
+4. Continuity benefit from earlier cover
+5. Waiver or reduction in the certificate or add-ons
+6. Cover start date and any break in cover
+7. First mention of the condition in hospital records
+8. What the application form declared
+
+### Waiting Period Evidence Checklist
+
+1. Waiting Period clause and the illnesses it lists
+2. Length of the Waiting Period
+3. Continuity benefit from earlier cover
+4. Waiver or reduction in the certificate or add-ons
+5. Cover start date and any break in cover
+6. Illness treated and admission date
+
+### Reading Questions (initial set)
+
+- Which Rejection Reason does the letter state, and which clause does it cite?
+- What illness was treated?
+- When do the records first mention the condition?
+- Is the illness the same as, or a complication of, the earlier condition?
+- Does the illness fall under the cited clause?
+- Was the condition declared on the application?
+- Does this passage waive or reduce the Waiting Period?
+
+### Verdict Table rules
+
+- Any required Checklist Item Not Found, or any required answer "unclear", gives Cannot Tell.
+- A waiver that applies to the illness gives Reason Not Supported.
+- Moratorium or Waiting Period completed by exact date check gives Reason Not Supported.
+- For Pre-Existing Disease, no evidence in the Customer File that the condition came before cover gives Reason Not Supported, with a next step to request the evidence relied on.
+- Otherwise, if the Waiting Period has not passed and the illness falls under the clause, the result is Reason Supported.
+- The rows above are a starting point. They are tuned only on the tuning cases, then frozen.
+
+### Other decisions
+
+- Evidence is gathered from a fixed checklist, not by an agent ([ADR 0001](docs/adr/0001-checklist-led-evidence-gathering.md)).
+- The LLM answers Reading Questions and the Verdict Table decides ([ADR 0002](docs/adr/0002-llm-answers-code-decides.md)).
+- An out-of-scope Rejection Reason ends the run with a "Reason Not Covered" notice and no Verdict.
+- A new Rejection Reason needs a new checklist, Reading Questions and Verdict Table rows, not a new pipeline.
+- Python. Free OpenRouter model for the Reader, named in the README. Local embedding model. The API key is read from an untracked local file.
+- Rule Versions for the 2024 changes to the Waiting Period cap and Moratorium must be taken from the primary IRDAI text. Secondary sources disagree on effective dates and treatment of existing policies.
+- A Transition Flag is raised when a claim's dates fall in a contested transition and the Verdict differs between Rule Versions.
+- Advisor Decisions are stored in a simple local file.
+- The public repo holds no insurer PDFs and no real names. Sources are linked, and test cases are anonymised.
+
+## Testing Decisions
+
+### What makes a good test
+
+Tests check external behaviour: given a Customer File, what Review comes out. They do not check internal function calls or prompts.
+
+### Seams
+
+- **Primary seam: the Review Pipeline.** Almost all tests go through this one entry point: Customer File in, Review out.
+- **LLM boundary.** Automated tests replace the Reader's LLM call with recorded answers, so they are fast, free and repeatable. Live model runs happen only in the Evaluation Runner.
+
+The exact checks, Quote Verifier and Verdict Table get direct tests only where the pipeline cannot easily reach all their cases, such as month boundaries.
+
+### Automated behaviour tests
+
+- Waiting Period not passed, illness covered: Reason Supported.
+- Waiver in the certificate: Reason Not Supported.
+- Waiting Period or Moratorium passed: Reason Not Supported.
+- Required item missing, or a Reading Question unclear: Cannot Tell.
+- Fabricated quote: item becomes Not Found.
+- Out-of-scope Rejection Reason: no Verdict.
+- Unreadable file: reported, items Not Found.
+- Older claim uses the older Rule Version, and a contested date raises a Transition Flag.
+
+There is no prior art, because this is a new codebase.
+
+### Evaluation
+
+**Judgement Tests, from real ombudsman awards and consumer commission orders:**
+
+- 4-5 tuning cases, then 10-12 frozen unseen cases, chosen and saved before any run, and run once.
+- A balanced mix of cases where the Customer won and where the insurer won. Prefer cases after the 2019 exclusion standardisation.
+- Input is the case's facts, Rejection Reason and quoted clause, with the conclusion removed.
+- Mapping: Customer won matches Reason Not Supported, insurer won matches Reason Supported. Cannot Tell is scored separately.
+- Baselines: "the Customer always wins", and one plain LLM call.
+
+**Link-Following Tests, 5-6 cases:**
+
+- Real policy wordings plus labelled synthetic certificates or letters, each with a planted trap.
+- Baseline: plain fixed-size chunk retrieval.
+
+**Report:** Verdict match, reason match, Cannot Tell rate, baseline comparison, trap catch rate, and each failure classified as document reading, retrieval, Reading Question, Verdict Table, or a case decided on fairness. Any change after the frozen run is reported as a change, and the original result stays in the report.
+
+## Out of Scope
+
+- Rejection Reasons other than Pre-Existing Disease and Waiting Period, including room rent, hospitalisation need, treatment exclusions and late intimation
+- Life, motor and travel insurance
+- Fraud detection
+- Cashless approval
+- Medical advice, or judging whether treatment was appropriate
+- Filing or drafting complaints, and any contact with insurers
+- Customer-facing output
+- OCR, scanned documents and photos
+- Other countries
+- Production deployment, login and storage of real Customer data
+
+## Further Notes
+
+- **Limited view:** the tool sees only the Customer File. Insurer-Only Evidence such as an investigator's report can overturn a Review, which is why next steps can ask for it.
+- **Weakest point:** a Reading Question answered wrongly with a real quote gives a neat, cited, wrong Review.
+- **Fairness:** ombudsmen and commissions may decide on fairness or on facts outside the policy. The Verdict Table will miss these, and they should appear as failures.
+- **Case limits:** the test input is a summary from an award or order, not the original documents, so results may not carry over to real files.
+- **Old cases:** most awards are from 2015 or earlier, before the 2019 exclusion standardisation. They are judged against their own period.
+- **Broker role:** the broker code of conduct requires reasonable assistance to clients in pursuing claims. Paid claims consultancy may be limited, so the brief should describe the broker's own clients only.
+- **Privacy:** a real system would handle sensitive health data and could not send it to a free cloud LLM. Production would need private deployment and Customer consent. How the DPDP Rules apply to brokers is unconfirmed.
+- **Other jurisdictions:** the engine stays, while the Rule Store, checklists, Verdict Table rows and appeal routes change.
+- **Before citing:** confirm the IRDAI claim figures, the ombudsman complaint share, the 2024 rules, and Indian Kanoon's terms of use.

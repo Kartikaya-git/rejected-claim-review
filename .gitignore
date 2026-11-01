@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.openrouter_key
+.env
+
+# Confidential assignment brief
+*TAKE HOME ASSIGNMENT*.pdf
