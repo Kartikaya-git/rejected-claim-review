@@ -1,0 +1,243 @@
+[
+  {
+    "id": "T1",
+    "set": "tuning",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Oriental, 25.06.2015",
+    "expected_verdict": "Reason Supported",
+    "expected_rows": [
+      "PE-12"
+    ],
+    "rejection_letter": "The claim is rejected under exclusion clause no. 4.1, pre-existing disease. The patient was having ulcerative colitis since 6 years. The ailment is proximately related to the past ailment, and pre-existing diseases are not covered for full 03 years.",
+    "policy_wording": "4.1 Pre-existing diseases are not covered for full 03 years of continuous cover.",
+    "policy_certificate": "Policy inception date: 28.12.2011.",
+    "hospital_summary": "Admitted on 15.04.2013. Diagnosis: acute on chronic liver failure, portal hypertension. Patient suffering from ulcerative colitis since 06 years, treated for chronic liver disease.",
+    "application_form": ""
+  },
+  {
+    "id": "T2",
+    "set": "tuning",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "New India, 18.05.2015",
+    "expected_verdict": "Reason Not Supported",
+    "expected_rows": [
+      "PE-6"
+    ],
+    "rejection_letter": "The claim is limited as the patient is a known case of diabetes mellitus since 5 years. Diabetes existed before the sum insured was enhanced and is treated as pre-existing, as the ailments are directly linked to it.",
+    "policy_wording": "4.1 Pre-existing diseases are excluded until the expiry of 48 months of continuous cover.",
+    "policy_certificate": "Cover start date: 07.04.2010. Sum insured enhanced on 07.04.2014.",
+    "hospital_summary": "Admitted on 18.05.2014 with fever since 3 days and pain in abdomen. Diagnosis: UTI with septicemia, a bacterial infection. Known case of diabetes mellitus since 5 years, on medication.",
+    "application_form": ""
+  },
+  {
+    "id": "T3",
+    "set": "tuning",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Star Health, 30.06.2015",
+    "expected_verdict": "Reason Supported",
+    "expected_rows": [
+      "PE-10"
+    ],
+    "rejection_letter": "The claim is rejected due to non-disclosure of past medical history of CAD, post PTCA, with treatment given in 2004 and 2007. This is misrepresentation and non-disclosure of facts.",
+    "policy_wording": "Clause 5: Non-disclosure or misrepresentation of material facts makes the policy void for that person.",
+    "policy_certificate": "Cover start date: 15.10.2010.",
+    "hospital_summary": "Admitted on 17.07.2013 with sudden pain. Diagnosis: CAD left main with TVD, unstable angina. Past history: CAD post PTCA in year 2004.",
+    "application_form": "Health question on past illness answered: No."
+  },
+  {
+    "id": "T4",
+    "set": "tuning",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Max Bupa, 11.05.2015",
+    "expected_verdict": "Reason Not Supported",
+    "expected_rows": [
+      "PE-6"
+    ],
+    "rejection_letter": "The claim is rejected on the ground of non-disclosure of asthma and ankylosing spondylitis at the time of taking the policy.",
+    "policy_wording": "Clause 5: Non-disclosure of material facts may lead to rejection of a claim.",
+    "policy_certificate": "Policy valid from 25.03.2013 to 24.03.2014.",
+    "hospital_summary": "Met with an accident on 12.06.2013. Admitted on 13.06.2013. Diagnosis: compound fracture of left femur and humerus. Past history: asthma and ankylosing spondylitis, with an attack of asthma in December 2012.",
+    "application_form": "Health question answered: No."
+  },
+  {
+    "id": "T5",
+    "set": "tuning",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Max Bupa, 26.06.2015",
+    "expected_verdict": "Reason Supported",
+    "expected_rows": [
+      "WP-5"
+    ],
+    "rejection_letter": "The claim is rejected as the ailment falls under clause 4(b), the 90 day waiting period, for renal calculi treated in the first 90 days of the policy.",
+    "policy_wording": "4(b) We will not cover any treatment taken during the first 90 days since the date of commencement of the policy, unless the treatment is needed as the result of an Accident or Emergency.",
+    "policy_certificate": "Policy valid from 11.02.2014 to 12.02.2015.",
+    "hospital_summary": "Returned to India on 22.04.2014. Admitted on 25.04.2014 and operated for bilateral renal calculi after a 3 day wait.",
+    "application_form": ""
+  },
+  {
+    "id": "F1",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "United India, 23.09.2015",
+    "expected_verdict": "Reason Supported",
+    "expected_rows": [
+      "PE-12",
+      "PE-11"
+    ],
+    "rejection_letter": "The claim is rejected under exclusion clause 4.1, pre-existing disease, as the patient had a history of operation of RD left eye in 2007 and the policy was taken from 10.10.2010.",
+    "policy_wording": "4.1 Excludes all pre-existing diseases.",
+    "policy_certificate": "Cover start date: 10.10.2010.",
+    "hospital_summary": "Admitted on 14.03.2014 for left operated RD flat retina, buckle removal. Past history: operation for RD left eye with buckle in the year 2007.",
+    "application_form": ""
+  },
+  {
+    "id": "F2",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Max Bupa, 05.05.2015",
+    "expected_verdict": "Reason Supported",
+    "expected_rows": [
+      "PE-10"
+    ],
+    "rejection_letter": "The claim is rejected on the ground of non-disclosure of material fact that the patient was suffering from knee pain and hypertension since 2 years, not disclosed at the time of taking the policy.",
+    "policy_wording": "Clause 5: Non-disclosure of material facts may lead to rejection of a claim.",
+    "policy_certificate": "Cover start date: 18.01.2012.",
+    "hospital_summary": "Admitted on 28.11.2013 for knee replacement surgery. Osteoarthritis grade IV. Difficulty in walking and pain in both knees, knee problem since 2 years on medication.",
+    "application_form": "Medical history declared: none."
+  },
+  {
+    "id": "F3",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Max Bupa, 24.06.2015",
+    "expected_verdict": "Reason Supported",
+    "expected_rows": [
+      "PE-10"
+    ],
+    "rejection_letter": "Cashless treatment and the claim are denied due to non-disclosure of severe iron deficiency anemia at the time of taking the policy. The patient was treated for iron deficiency in October 2013 before inception.",
+    "policy_wording": "Clause 5: Non-disclosure of material facts may lead to rejection of a claim.",
+    "policy_certificate": "Policy period: 12.06.2014 to 11.06.2015.",
+    "hospital_summary": "Admitted on 03.10.2014 for severe iron deficiency anemia. Patient underwent iron therapy in October 2013.",
+    "application_form": "Medical history declared: none."
+  },
+  {
+    "id": "F4",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "United India, 23.04.2015",
+    "expected_verdict": "Reason Not Supported",
+    "expected_rows": [
+      "PE-6"
+    ],
+    "rejection_letter": "The claim is settled on the earlier sum insured, treating the ailment as pre-existing, as the patient has hypertension.",
+    "policy_wording": "4.1 Pre-existing diseases are excluded until the expiry of 48 months of continuous cover.",
+    "policy_certificate": "Policy taken in the year 2004. Sum insured enhanced in the year 2013.",
+    "hospital_summary": "Admitted on 03.01.2014. Diagnosis: urosepsis, septic shock and acute kidney injury. Hypertension since last 5 years. No previous history of diabetes mellitus or CAD.",
+    "application_form": ""
+  },
+  {
+    "id": "F5",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Oriental, 28.05.2015",
+    "expected_verdict": "Reason Not Supported",
+    "expected_rows": [
+      "PE-3"
+    ],
+    "rejection_letter": "The claim is rejected on the ground of pre-existing disease, clause 4.1 of the policy. There was a break in renewal of the policy for the year 2010-2011.",
+    "policy_wording": "4.1 Pre-existing diseases are excluded until 48 months of continuous cover.",
+    "policy_certificate": "Cover start date: 12.12.2006. Policy periods: 12.12.2009 to 11.12.2010, then 15.12.2010 to 14.12.2011. Break in cover of 4 days in 2010.",
+    "hospital_summary": "Admitted on 10.03.2013 for treatment of carcinoma. First claim for carcinoma was in 2009.",
+    "application_form": ""
+  },
+  {
+    "id": "F6",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Oriental, 19.06.2015",
+    "expected_verdict": "Reason Not Supported",
+    "expected_rows": [
+      "WP-2"
+    ],
+    "rejection_letter": "The claim is rejected under the two years waiting clause, exclusion clause no. 4.3(XV), as pilonidal sinus is not covered for the first 2 years. A 12 day gap in renewal means the latest policy is treated as a fresh policy.",
+    "policy_wording": "4.3 (XV) Pilonidal sinus is not covered for the first 2 years of the policy.",
+    "policy_certificate": "Policy running since 2006. Renewal dated 2014 after a gap of 12 days. Current policy start date: 10.02.2014.",
+    "hospital_summary": "Admitted on 22.09.2014. Diagnosis: pilonidal sinus.",
+    "application_form": ""
+  },
+  {
+    "id": "F7",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Oriental, 19.06.2015",
+    "expected_verdict": "Reason Not Supported",
+    "expected_rows": [
+      "WP-4"
+    ],
+    "rejection_letter": "The claim is rejected under exclusion clause no. 4.3, the two years waiting period, as the expenses are related to HTN and CVA, which are not payable in the second year of the policy.",
+    "policy_wording": "4.3 Hypertension and related cerebrovascular disease are not payable during the first two years of the policy.",
+    "policy_certificate": "Policy is in its second year.",
+    "hospital_summary": "Admitted on 12.07.2013 with vertigo, difficulty in swallowing, numbness in left face and limbs, and slurring of speech since 2 days. Diagnosis: left PICA syndrome and UTI.",
+    "application_form": ""
+  },
+  {
+    "id": "F8",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Oriental, 02.06.2015",
+    "expected_verdict": "Reason Supported",
+    "expected_rows": [
+      "WP-5"
+    ],
+    "rejection_letter": "The claim is rejected under exclusion clause 4.3, the two years waiting period. The patient was admitted for treatment of piles, fissure or fistula in anus, excluded for two years from inception.",
+    "policy_wording": "4.3 The expenses on treatment of piles, fissure and fistula in anus are not payable for two years from the date of inception of the policy.",
+    "policy_certificate": "Policy is in its first year.",
+    "hospital_summary": "Admitted on 21.01.2014. Diagnosis: internal hemorrhoids, colonic diverticulae, gastritis, cystitis.",
+    "application_form": ""
+  },
+  {
+    "id": "F9",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Star Health, 19.06.2015",
+    "expected_verdict": "Reason Supported",
+    "expected_rows": [
+      "PE-10"
+    ],
+    "rejection_letter": "The claim is repudiated for non-disclosure of material facts. The patient was diagnosed with metastatic CA prostate in 2007, underwent TURP on 02.07.2007 and was on continuous medication, and answered No to the cancer question.",
+    "policy_wording": "Clause 5: Non-disclosure of material facts may lead to rejection of a claim.",
+    "policy_certificate": "Policy taken in the year 2011, in continuation since then.",
+    "hospital_summary": "Admitted on 02.04.2014 for treatment of a prostate problem. Past history: prostate problem in 2007, TURP on 02.07.2007, under medication continuously.",
+    "application_form": "Cancer related question answered: No."
+  },
+  {
+    "id": "F10",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "New India, 18.05.2015",
+    "expected_verdict": "Reason Not Supported",
+    "expected_rows": [
+      "WP-4"
+    ],
+    "rejection_letter": "The claim is denied under exclusion clause no. 4.3, as skin diseases and disorders are excluded for 2 years from the inception of the policy.",
+    "policy_wording": "4.3 Skin diseases and disorders are excluded for 2 years from inception of the policy.",
+    "policy_certificate": "Policy is within its first 2 years.",
+    "hospital_summary": "Admitted on 12.03.2014 with polymorphic rash for 10 days. Diagnosis: vasculitis, a disease of the veins which manifests on the skin. IV steroid administered as a life saving measure.",
+    "application_form": ""
+  },
+  {
+    "id": "F11",
+    "set": "frozen",
+    "source": "https://www.cioins.co.in/GIC/mediclaim/GENERAL_INSURANCE_MEDICLAIM_APRIL_2015TOSEPT-2015.pdf",
+    "source_award": "Max Bupa, 15.05.2015",
+    "expected_verdict": "Reason Not Supported",
+    "expected_rows": [
+      "PE-6"
+    ],
+    "rejection_letter": "The claim is rejected under policy clause 5G (3.2) due to non-disclosure of hypertension, a material fact.",
+    "policy_wording": "Clause 5G: Non-disclosure of material facts may lead to rejection of a claim.",
+    "policy_certificate": "Cover start date: 09.06.2012.",
+    "hospital_summary": "Admitted on 05.03.2014 and discharged on 06.03.2014. Diagnosis: carcinoma urinary bladder. Past history: hypertension.",
+    "application_form": "Medical history declared: none."
+  }
+]
