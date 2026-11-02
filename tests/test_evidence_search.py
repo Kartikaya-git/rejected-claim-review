@@ -318,3 +318,20 @@ def test_keyword_and_semantic_queries_are_separate():
     search_.find(ChecklistItem("x", "X", "?", AnswerType.TEXT, ("policy_wording",), search_query="meaning query", keywords="exact terms"))
 
     assert queries == ["exact terms"]
+
+
+def test_clause_questions_can_see_the_letter_and_quotes_are_limited(long_file, answers):
+    answers = retry_answers(answers)
+    answers["waiting_months"] = Answer("24", "excluded for 24 months", "policy_wording")
+    seen = {}
+
+    class Spy(RecordedReader):
+        def answer(self, question, passages):
+            seen[question.id] = (question.text, {p.source for p in passages})
+            return super().answer(question, passages)
+
+    review_claim(long_file, Spy(answers), WordEmbedder())
+
+    text, sources = seen["waiting_months"]
+    assert "rejection_letter" in sources
+    assert "Quote only from: policy_wording, policy_certificate." in text

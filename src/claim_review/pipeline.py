@@ -156,7 +156,8 @@ def _read(
     item: ChecklistItem, passages: list[Passage], documents: dict[str, str], reader: Reader
 ) -> tuple[Answer, str | None]:
     """Asks once, and once more if the answer fails its evidence check."""
-    question = ReadingQuestion(item.id, item.question, item.answer_type)
+    allowed = ", ".join(item.sources)
+    question = ReadingQuestion(item.id, f"{item.question} Quote only from: {allowed}.", item.answer_type)
     answer = reader.answer(question, passages)
     problem = _evidence_problem(item, answer, documents)
     if problem:

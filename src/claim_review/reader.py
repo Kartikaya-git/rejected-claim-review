@@ -39,6 +39,7 @@ class Provider:
     key_file: Path
     key_env: str
     fallback_models: tuple[str, ...] = ()
+    options: tuple[tuple[str, str], ...] = ()
 
 
 PROVIDERS = {
@@ -49,6 +50,7 @@ PROVIDERS = {
         Path(".groq_key"),
         "GROQ_API_KEY",
         ("openai/gpt-oss-20b", "qwen/qwen3.8-27b"),
+        (("reasoning_effort", "low"),),
     ),
     "gemini": Provider(
         "Gemini",
@@ -157,6 +159,8 @@ class LlmReader:
         sleep: Callable[[float], None] = time.sleep,
     ):
         self.models = [model or provider.model, *provider.fallback_models]
+        self.options = dict(provider.options)
+        self.max_wait_seconds = MAX_WAIT_SECONDS
         self.transport = transport or (lambda payload: _post(provider.endpoint, key, payload))
         self.sleep = sleep
 
@@ -167,6 +171,7 @@ class LlmReader:
         return {
             "model": self.models[0],
             "temperature": 0,
+            **self.options,
             "messages": [
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": f"{documents}\n\nQuestion ({question.answer_type.value}): {question.text}"},
@@ -185,7 +190,7 @@ class LlmReader:
                 if not error.retryable or waits > MAX_RATE_LIMIT_WAITS:
                     raise
                 wait = error.wait_seconds or 2**waits
-                if wait <= MAX_WAIT_SECONDS:
+                if wait <= self.max_wait_seconds:
                     self.sleep(wait)
                 elif len(self.models) > 1:
                     print(f"{self.models.pop(0)} is out of allowance, using {self.models[0]}.", file=sys.stderr)

@@ -19,6 +19,7 @@ WAITING_PERIOD_CHECKLIST = (
         search_query="specific waiting period excluded until months of continuous cover",
         keywords="specific waiting period months excluded list",
         uses_illness=True,
+        context=("rejection_letter",),
         codes=("Excl02",),
     ),
     ChecklistItem(
@@ -31,6 +32,7 @@ WAITING_PERIOD_CHECKLIST = (
         search_query="specific waiting period months excluded list of illnesses",
         keywords="waiting period months exclusion",
         uses_illness=True,
+        context=("rejection_letter",),
         codes=("Excl02",),
     ),
     ChecklistItem(

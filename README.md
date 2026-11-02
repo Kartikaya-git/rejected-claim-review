@@ -24,6 +24,30 @@ Table row: WP-6
 
 The Verdict comes from fixed rules in code, not from the LLM. The dates are calculated by code, and every quote must appear word for word in its source document. If evidence is missing or fails a check, the answer is Cannot Tell.
 
+## Sample cases to review
+
+[examples/sample_cases](examples/sample_cases) has five complete claim files, with no API key needed to read them. Each folder holds the PDFs a Claims Advisor would have, plus the tool's saved Review in `review_output.txt`. All five share one [5-page policy wording](examples/sample_cases/Sahyog_Family_Health_Plan_policy_wording.pdf).
+
+**Everything here is synthetic.** The insurer, hospital, doctors and customers are fictional, and every page says so. Expected results were set before the run.
+
+| Case | What happens | Expected | Tool | Match |
+|---|---|---|---|---|
+| [1](examples/sample_cases/case_1_waiting_period_with_credit) | Kidney stone surgery rejected under the 24 month wait. The certificate has a 12 month credit the letter ignores | Reason Not Supported | Reason Not Supported | Yes |
+| [2](examples/sample_cases/case_2_pre_existing_supported) | Diabetic foot ulcer inside the 36 month wait | Reason Supported | Reason Supported | Yes |
+| [3](examples/sample_cases/case_3_waiver_in_certificate) | A certificate endorsement waives the wait for this condition | Reason Not Supported | Reason Not Supported | Yes |
+| [4](examples/sample_cases/case_4_unrelated_illness) | Appendicitis rejected because the patient has diabetes | Reason Not Supported | Cannot Tell | **No** |
+| [5](examples/sample_cases/case_5_missing_application_form) | Non-disclosure rejection with no application form | Cannot Tell | Cannot Tell | Yes |
+
+**Result: 4 of 5, one live run, on `qwen/qwen3.8-27b`.** In case 4 the tool found all the evidence, but the model answered "unclear" on whether appendicitis is linked to diabetes, so it refused rather than guessed. An earlier run of case 1 exposed two bugs, which were fixed before this run, so these five are not an unseen test, and I wrote both the cases and their expected results.
+
+To run them yourself with your own free key:
+
+```bash
+CLAIM_REVIEW_MODEL=qwen/qwen3.8-27b PYTHONPATH=src .venv/bin/python examples/run_sample_cases.py
+```
+
+To rebuild the PDFs, run `.venv/bin/python examples/make_sample_cases.py`. You can also upload any case's PDFs on the Review Screen.
+
 ## How it works
 
 1. A fixed **Evidence Checklist** sets what must be checked for each rejection reason.
@@ -64,7 +88,7 @@ Run the tests, which use saved answers and need no key:
 .venv/bin/python -m pytest
 ```
 
-**Model:** `openai/gpt-oss-120b` on Groq's free tier, which falls back to `openai/gpt-oss-20b` when its allowance runs out. The sample above came from whichever was available. Other free options are set up in the code but were not fully tested. A real policy Review makes about 15 calls and takes a few minutes, and the first run also embeds the policy, which can take several minutes on a laptop.
+**Model:** `openai/gpt-oss-120b` on Groq's free tier by default, which falls back to smaller models when its daily allowance runs out. The sample cases used `qwen/qwen3.8-27b`. The first example above came from whichever model was available. Other free providers are set up in the code but were not fully tested. A real policy Review makes about 15 calls and takes a few minutes, and the first run also embeds the policy, which can take several minutes on a laptop.
 
 Policy PDFs are not in this repo. Download a public policy wording and put its path in `policy_wording` in the JSON case. The evaluation used wordings from [this public dataset](https://huggingface.co/datasets/rohitsar567/insurance-bot-data).
 
@@ -77,6 +101,7 @@ Policy PDFs are not in this repo. Download a public policy wording and put its p
 | Live Reviews on real policies | Real wordings, synthetic letter and records | Niva Bupa and HDFC reached the expected Verdict. Care and New India ended in Cannot Tell on their last stronger-model run |
 | Clause retrieval, 30 checks on 6 policies | Real wordings | Hybrid found all 30. Single methods scored 28 on a rough pattern check that wrongly marked one correct clause as a miss |
 | 6 Link-Following Tests | Real wordings, synthetic traps | Our evidence contained what was needed in 6 of 6, plain chunk retrieval in 2 of 6 |
+| 5 sample claim files, complete PDFs | Synthetic | 4 of 5 matched. See Sample cases above |
 | 4 demo Reviews on real award facts, small fallback model | Real 2015 awards, names removed | All 4 ended in Cannot Tell. None was wrong, but none gave an answer, because reworded quotes failed the exact-match check |
 | 1 demo Review, `gemini-3.6-flash` | Real 2015 award | Cannot Tell. The run then hit that model's limit of 20 requests a day |
 | 16 Judgement Tests from real ombudsman awards | Real 2015 awards, names removed | **Not run as a test.** Cases and expected answers are saved in [evaluation](evaluation), and the 11 frozen cases remain unseen |
@@ -85,7 +110,8 @@ The Link-Following Tests check retrieval only, and the traps were written for th
 
 ## Where it fails
 
-- **It has not yet given a correct Verdict on a real award.** The Judgement Tests were not run, and the small demo on real award facts ended in Cannot Tell every time. There is no accuracy figure, and the stronger model has not been tried on these cases.
+- **It has not yet given a correct Verdict on a real award.** The Judgement Tests were not run, and the small demo on real award facts ended in Cannot Tell every time. There is no accuracy figure. Those demo runs came before the fixes used in the sample cases, and these cases have not been rerun since.
+- **Medical judgement can come back unclear.** In sample case 4 the tool gave Cannot Tell on a case a person would settle easily, because the model would not rule out a link between two illnesses.
 - **Weaker models fail.** A smaller Groq model paraphrased quotes, so the checks rejected them and Reviews ended in Cannot Tell. An untuned run of `gemini-3.5-flash-lite` got 1 of 4 tuning Verdicts right.
 - **The exact-quote check is strict.** It protects against invented evidence, but with weaker models it turns many answers into Cannot Tell. A rejected quote once led to a wrong "no earlier condition". That was fixed, so a rejected answer now gives Cannot Tell.
 - **A real quote can have the wrong meaning.** The model once gave a 12 month credit as the Waiting Period. A guard catches that case, but not all such errors.

@@ -13,3 +13,4 @@ data/
 .gemini_key
 *.egg-info/
 .DS_Store
+.claude/
