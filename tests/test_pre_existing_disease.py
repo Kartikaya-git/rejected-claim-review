@@ -29,6 +29,8 @@ def ped_answers():
     return {
         "rejection_reason": Answer("pre_existing_disease", "diabetes is a pre-existing disease", "rejection_letter"),
         "rejection_basis": Answer("waiting_period", "the waiting period applies", "rejection_letter"),
+        "clause_exception": Answer.not_found(),
+        "other_reason": Answer.not_found(),
         "ped_definition": Answer("3.1", "3.1 Pre-existing Disease means", "policy_wording"),
         "ped_exclusion": Answer("6.1", "6.1 Pre-existing Diseases (Code-Excl01)", "policy_wording"),
         "waiting_months": Answer("36", "until the expiry of 36 months", "policy_wording"),
@@ -55,7 +57,7 @@ def test_condition_inside_waiting_period_supports_the_reason(ped_file, ped_answe
 
     assert review.rejection_reason is RejectionReason.PRE_EXISTING_DISEASE
     assert review.verdict is Verdict.REASON_SUPPORTED
-    assert review.table_row == "PE-12"
+    assert review.decided_by == "all_conditions_true"
 
 
 def test_no_evidence_of_earlier_condition_asks_for_the_insurers_evidence(ped_file, ped_answers):
@@ -65,14 +67,14 @@ def test_no_evidence_of_earlier_condition_asks_for_the_insurers_evidence(ped_fil
     review = run(ped_file, ped_answers)
 
     assert review.verdict is Verdict.REASON_NOT_SUPPORTED
-    assert review.table_row == "PE-5"
+    assert review.decided_by == "condition_existed"
     assert "evidence" in review.next_step
 
 
 def test_new_illness_is_not_covered_by_the_exclusion(ped_file, ped_answers):
     ped_answers["same_condition"] = Answer("no", "Diabetic foot ulcer", "hospital_summary")
 
-    assert run(ped_file, ped_answers).table_row == "PE-6"
+    assert run(ped_file, ped_answers).decided_by == "same_illness"
 
 
 def test_an_unclear_medical_link_gives_cannot_tell(ped_file, ped_answers):
@@ -88,7 +90,7 @@ def test_diagnosis_older_than_the_look_back_is_not_pre_existing(ped_file, ped_an
     review = run(file, ped_answers)
 
     assert review.verdict is Verdict.REASON_NOT_SUPPORTED
-    assert review.table_row == "PE-7"
+    assert review.decided_by == "within_look_back"
 
 
 def test_waiting_period_complete_means_reason_not_supported(ped_file, ped_answers):
@@ -99,13 +101,13 @@ def test_waiting_period_complete_means_reason_not_supported(ped_file, ped_answer
     review = run(file, ped_answers)
 
     assert review.verdict is Verdict.REASON_NOT_SUPPORTED
-    assert review.table_row == "PE-11"
+    assert review.decided_by == "period_not_ended"
 
 
 def test_non_disclosure_within_moratorium_supports_the_reason(ped_file, ped_answers):
     ped_answers["rejection_basis"] = Answer("non_disclosure", "pre-existing disease", "rejection_letter")
 
-    assert run(ped_file, ped_answers).table_row == "PE-10"
+    assert run(ped_file, ped_answers).decided_by == "all_conditions_true"
 
 
 def test_a_declared_condition_defeats_non_disclosure(ped_file, ped_answers):
@@ -116,7 +118,7 @@ def test_a_declared_condition_defeats_non_disclosure(ped_file, ped_answers):
     review = run(file, ped_answers)
 
     assert review.verdict is Verdict.REASON_NOT_SUPPORTED
-    assert review.table_row == "PE-9"
+    assert review.decided_by == "not_declared"
 
 
 def test_non_disclosure_without_the_application_form_gives_cannot_tell(ped_file, ped_answers):
@@ -142,7 +144,7 @@ def test_moratorium_blocks_a_non_disclosure_rejection(ped_file, ped_answers):
     review = run(file, ped_answers)
 
     assert review.date_check.moratorium_complete is True
-    assert review.table_row == "PE-8"
+    assert review.decided_by == "moratorium_not_complete"
 
 
 def test_a_fraud_allegation_is_left_to_the_advisor(ped_file, ped_answers):
@@ -151,7 +153,7 @@ def test_a_fraud_allegation_is_left_to_the_advisor(ped_file, ped_answers):
     review = run(ped_file, ped_answers)
 
     assert review.verdict is Verdict.CANNOT_TELL
-    assert review.table_row == "PE-2"
+    assert review.decided_by == "fraud_alleged"
 
 
 def test_a_basis_outside_the_allowed_values_is_not_accepted(ped_file, ped_answers):
@@ -165,7 +167,7 @@ def test_review_shows_the_rule_versions_used(ped_file, ped_answers):
 
     used = {rule.id: rule.value for rule in review.rule_versions}
     assert used["moratorium_months"] == 60
-    assert used["ped_max_waiting_months"] == 36
+    assert used["ped_look_back_months"] == 36
     assert all(rule.source for rule in review.rule_versions)
 
 
@@ -186,15 +188,14 @@ def test_an_older_claim_uses_the_older_rule_version(ped_file, ped_answers):
     assert review.transition_flag is None
 
 
-def test_a_longer_policy_period_is_capped_by_the_rule_version(ped_file, ped_answers):
+def test_the_waiting_period_is_the_number_in_the_policy(ped_file, ped_answers):
     file = replace(ped_file, policy_wording=ped_file.policy_wording + " Exclusion lasts 48 months.")
     ped_answers["waiting_months"] = Answer("48", "Exclusion lasts 48 months", "policy_wording")
 
     review = run(file, ped_answers)
 
     assert review.date_check.waiting_months == 48
-    assert review.date_check.applied_months == 36
-    assert review.date_check.period_ends.isoformat() == "2028-01-15"
+    assert review.date_check.period_ends.isoformat() == "2029-01-15"
 
 
 def test_verdict_that_changes_in_the_transition_window_raises_a_flag(ped_file, ped_answers):
@@ -248,7 +249,7 @@ def test_a_proven_earlier_date_counts_as_an_earlier_condition(ped_file, ped_answ
     """Seen live: the date was found, but the yes or no answer was missed."""
     ped_answers["condition_before_cover"] = Answer.not_found()
 
-    assert run(ped_file, ped_answers).table_row == "PE-12"
+    assert run(ped_file, ped_answers).decided_by == "all_conditions_true"
 
 
 def test_an_earlier_condition_with_no_medical_link_answer_gives_cannot_tell(ped_file, ped_answers):
@@ -285,7 +286,7 @@ def test_non_disclosure_needs_no_waiting_period(ped_file, ped_answers):
     ped_answers["waiting_months"] = Answer.not_found()
     ped_answers["ped_exclusion"] = Answer.not_found()
 
-    assert run(ped_file, ped_answers).table_row == "PE-10"
+    assert run(ped_file, ped_answers).decided_by == "all_conditions_true"
 
 
 def test_waiting_basis_without_a_period_gives_cannot_tell(ped_file, ped_answers):
@@ -294,4 +295,4 @@ def test_waiting_basis_without_a_period_gives_cannot_tell(ped_file, ped_answers)
     review = run(ped_file, ped_answers)
 
     assert review.verdict is Verdict.CANNOT_TELL
-    assert review.table_row == "PE-14"
+    assert review.decided_by == "unknown_conditions"

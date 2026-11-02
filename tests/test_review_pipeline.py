@@ -20,7 +20,7 @@ def test_inside_waiting_period_supports_the_reason(customer_file, answers):
     assert review.rejection_reason is RejectionReason.WAITING_PERIOD
     assert review.date_check.period_ends.isoformat() == "2025-01-15"
     assert review.date_check.period_passed is False
-    assert review.table_row == "WP-5"
+    assert review.decided_by == "all_conditions_true"
 
 
 def test_waiver_in_certificate_means_reason_not_supported(customer_file, answers):
@@ -33,7 +33,7 @@ def test_waiver_in_certificate_means_reason_not_supported(customer_file, answers
     review = run(file, answers)
 
     assert review.verdict is Verdict.REASON_NOT_SUPPORTED
-    assert review.table_row == "WP-3"
+    assert review.decided_by == "no_waiver"
 
 
 def test_completed_waiting_period_means_reason_not_supported(customer_file, answers):
@@ -78,7 +78,7 @@ def test_break_in_cover_gives_cannot_tell(customer_file, answers):
     review = run(file, answers)
 
     assert review.verdict is Verdict.CANNOT_TELL
-    assert review.table_row == "WP-2"
+    assert review.decided_by == "unknown_conditions"
 
 
 def test_missing_required_evidence_gives_cannot_tell_and_names_it(customer_file, answers):
@@ -148,16 +148,6 @@ def test_quote_matching_allows_for_line_wrapping(customer_file, answers):
     file = replace(customer_file, policy_certificate="Cover start\n  date: 15 January 2023.")
 
     assert item(run(file, answers), "cover_start").status is ItemStatus.FOUND
-
-
-def test_out_of_scope_reason_gives_no_verdict(customer_file, answers):
-    answers["rejection_reason"] = Answer("other", "Your claim is rejected", "rejection_letter")
-
-    review = run(customer_file, answers)
-
-    assert review.verdict is None
-    assert review.reason_not_covered is True
-    assert review.items == []
 
 
 def test_an_undetermined_reason_gives_cannot_tell(customer_file, answers):
@@ -232,7 +222,7 @@ def test_indian_short_dates_and_worded_periods_are_read(customer_file, answers):
 
 
 def test_credit_reported_as_the_waiting_period_is_not_trusted(customer_file, answers):
-    """Seen live: the model gave the 12 month credit as the 24 month Waiting Period."""
+    """Seen live: an ambiguously worded question led the model to give the credit as the Waiting Period."""
     file = replace(customer_file, policy_certificate=customer_file.policy_certificate + " Prior cover credit: 12 months.")
     answers["waiting_months"] = Answer("12", "Prior cover credit: 12 months", "policy_certificate")
     answers["continuity_credit_months"] = Answer("12", "Prior cover credit: 12 months", "policy_certificate")
@@ -261,7 +251,7 @@ def test_a_bad_answer_is_asked_again_once(customer_file, answers):
 
 
 def test_a_date_the_model_adjusted_is_ignored(customer_file, answers):
-    """Seen live: the model subtracted a 12 month credit from the stated start date."""
+    """Seen live: asked about continuous cover, the model adjusted the stated date for a 12 month credit."""
     answers["cover_start"] = Answer("2022-01-15", "Cover start date: 15 January 2023", "policy_certificate")
 
     review = run(customer_file, answers)

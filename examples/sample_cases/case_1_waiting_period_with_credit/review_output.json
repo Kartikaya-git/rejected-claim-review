@@ -106,6 +106,20 @@
       "search_trace": []
     },
     {
+      "id": "clause_exception",
+      "label": "Exception in the clause",
+      "status": "Not Found",
+      "required": false,
+      "value": null,
+      "quote": null,
+      "source": null,
+      "note": null,
+      "location": null,
+      "search_trace": [
+        "Searched for Exception in the clause with Right renal calculus (10 mm) with hydronephrosis: clause 4.2, clause 4.3, clause 2.2, clause 5.4"
+      ]
+    },
+    {
       "id": "illness_under_clause",
       "label": "Illness falls under the clause",
       "status": "Found",
@@ -127,32 +141,50 @@
     "credit_months": 12,
     "period_ends": "2026-01-15",
     "period_passed": true,
-    "applied_months": 24,
     "moratorium_months": 60,
     "moratorium_ends": "2029-01-15",
     "moratorium_complete": false
   },
-  "table_row": "WP-6",
+  "decided_by": "period_not_ended",
   "reason_not_covered": false,
+  "conditions": [
+    {
+      "id": "no_waiver",
+      "label": "No waiver applies",
+      "truth": "True",
+      "why": "No waiver applies",
+      "next_step": "",
+      "evidence": null
+    },
+    {
+      "id": "no_exception",
+      "label": "No exception in the clause applies",
+      "truth": "True",
+      "why": "No exception in the clause applies",
+      "next_step": "",
+      "evidence": null
+    },
+    {
+      "id": "illness_under_clause",
+      "label": "The cited clause covers this illness",
+      "truth": "True",
+      "why": "The cited clause covers this illness",
+      "next_step": "",
+      "evidence": "illness_under_clause"
+    },
+    {
+      "id": "period_not_ended",
+      "label": "The Waiting Period had not ended at admission",
+      "truth": "False",
+      "why": "The Waiting Period is 24 months, with 12 months of credit, so it ends on 2026-01-15. Admission was on 2026-06-10, so it was complete.",
+      "next_step": "The Waiting Period appears complete on these dates. Ask the insurer to confirm the dates it used.",
+      "evidence": "waiting_months"
+    }
+  ],
+  "other_reason": null,
   "rule_versions": [
     {
       "id": "ped_look_back_months",
-      "value": 36,
-      "valid_from": "2024-04-01",
-      "valid_until": null,
-      "source": "https://royalsundaram.in/assets/Websiteupdate-Healthregulations.pdf",
-      "evidence": "insurer compliance note"
-    },
-    {
-      "id": "ped_max_waiting_months",
-      "value": 36,
-      "valid_from": "2024-04-01",
-      "valid_until": null,
-      "source": "https://www.businesstoday.in/amp/personal-finance/insurance/story/irdai-reduces-pre-existing-disease-waiting-period-from-4-to-3-years-here-is-what-existing-policyholders-should-know-425325-2024-04-12",
-      "evidence": "press"
-    },
-    {
-      "id": "specific_max_waiting_months",
       "value": 36,
       "valid_from": "2024-04-01",
       "valid_until": null,

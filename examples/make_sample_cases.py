@@ -152,7 +152,7 @@ def application(name: str, answers: list[str]) -> list:
 CASES = {
     "case_1_waiting_period_with_credit": {
         "scenario": "Kidney stone surgery rejected under the 24 month Specified Disease waiting period. The certificate carries a 12 month portability credit that the letter ignores.",
-        "expected": ("Reason Not Supported", "WP-6"),
+        "expected": ("Reason Not Supported", "period_not_ended"),
         "certificate": certificate("SH/2025/100231", "Rohan Mehta", "15 January 2025", "14 January 2027", ["Portability credit accepted: 12 months of earlier continuous cover."]),
         "letter": letter("CLM-2026-55871", "SH/2025/100231", "Rohan Mehta", "from 10 June 2026 to 12 June 2026", [
             "Your claim is rejected under clause 4.2 of the policy, Code-Excl02. Kidney stones are subject to a 24 month waiting period, and your policy began on 15 January 2025. The admission therefore falls within the waiting period."]),
@@ -162,7 +162,7 @@ CASES = {
     },
     "case_2_pre_existing_supported": {
         "scenario": "Diabetic foot ulcer in the second policy year. Diabetes was diagnosed before cover and the 36 month period is not over, so the rejection holds.",
-        "expected": ("Reason Supported", "PE-12"),
+        "expected": ("Reason Supported", "all_conditions_true"),
         "certificate": certificate("SH/2025/100877", "Meera Iyer", "15 January 2025", "14 January 2027", []),
         "letter": letter("CLM-2026-56120", "SH/2025/100877", "Meera Iyer", "from 10 June 2026 to 16 June 2026", [
             "Your claim is rejected under clause 4.1 of the policy, Code-Excl01. Diabetes mellitus is a pre-existing disease, and the 36 month waiting period has not been completed."]),
@@ -172,7 +172,7 @@ CASES = {
     },
     "case_3_waiver_in_certificate": {
         "scenario": "Same type of rejection, but a written endorsement on the certificate waives the waiting period for this condition. A plain search on the letter would miss it.",
-        "expected": ("Reason Not Supported", "PE-4"),
+        "expected": ("Reason Not Supported", "no_waiver"),
         "certificate": certificate("SH/2025/101345", "Arjun Nair", "15 January 2025", "14 January 2027", ["Endorsement E-2: The pre-existing disease waiting period is waived for hypertension for this insured person, after underwriter review."]),
         "letter": letter("CLM-2026-56388", "SH/2025/101345", "Arjun Nair", "from 2 May 2026 to 5 May 2026", [
             "Your claim is rejected under clause 4.1 of the policy, Code-Excl01. Hypertension is a pre-existing disease, and the 36 month waiting period has not been completed."]),
@@ -182,7 +182,7 @@ CASES = {
     },
     "case_4_unrelated_illness": {
         "scenario": "Appendicitis rejected because the patient has diabetes. The earlier condition is real but has no link to this illness.",
-        "expected": ("Reason Not Supported", "PE-6"),
+        "expected": ("Reason Not Supported", "same_illness"),
         "certificate": certificate("SH/2025/101902", "Farah Khan", "15 January 2025", "14 January 2027", []),
         "letter": letter("CLM-2026-56702", "SH/2025/101902", "Farah Khan", "from 10 June 2026 to 13 June 2026", [
             "Your claim is rejected under clause 4.1 of the policy, Code-Excl01. Diabetes mellitus is a pre-existing disease, and the 36 month waiting period has not been completed."]),
@@ -192,13 +192,54 @@ CASES = {
     },
     "case_5_missing_application_form": {
         "scenario": "Rejected for non-disclosure, but the application form is not in the Customer File, so the tool should say what is missing rather than guess.",
-        "expected": ("Cannot Tell", "PE-13"),
+        "expected": ("Cannot Tell", "unknown_conditions"),
         "certificate": certificate("SH/2025/102260", "Vikram Singh", "15 January 2025", "14 January 2027", []),
         "letter": letter("CLM-2026-57015", "SH/2025/102260", "Vikram Singh", "from 20 June 2026 to 24 June 2026", [
             "Your claim is rejected under clause 5.1 of the policy, for non-disclosure of a material fact. Hospital records show that you had ischaemic heart disease before the policy began, and this was not disclosed in your proposal."]),
         "hospital": discharge("Vikram Singh", "61 years, male", "20 June 2026", "24 June 2026", "Unstable angina, ischaemic heart disease",
                               "Ischaemic heart disease, diagnosed on 9 November 2023, on medication.", "Admitted with chest pain on exertion. Coronary angiography showed disease of two vessels. Treated medically and discharged in stable condition."),
         "application": None,
+    },
+    "case_6_accident_exception": {
+        "scenario": "Hip replacement rejected under the 24 month waiting period. Clause 4.2 says the waiting period does not apply to a condition arising from an Accident, and the records show a road accident.",
+        "expected": ("Reason Not Supported", "no_exception"),
+        "certificate": certificate("SH/2025/102611", "Sunita Rao", "15 January 2025", "14 January 2027", []),
+        "letter": letter("CLM-2026-57340", "SH/2025/102611", "Sunita Rao", "from 3 August 2026 to 9 August 2026", [
+            "Your claim is rejected under clause 4.2 of the policy, Code-Excl02. Joint replacement is subject to a 24 month waiting period, and your policy began on 15 January 2025. The admission therefore falls inside the waiting period."]),
+        "hospital": discharge("Sunita Rao", "55 years, female", "3 August 2026", "9 August 2026", "Displaced fracture of the right neck of femur after a road traffic accident",
+                              "No known chronic illness. No previous joint disease.", "Brought to emergency after a two wheeler collision on 3 August 2026. Underwent right total hip replacement. Recovery uneventful."),
+        "application": application("Sunita Rao", ["Have you been diagnosed with or treated for any illness in the last 4 years? No."]),
+    },
+    "case_7_second_reason": {
+        "scenario": "The Waiting Period reason fails on a 12 month credit, but the letter also rejects the claim for late intimation, which this tool does not check. The result must not read as a win.",
+        "expected": ("Cannot Tell", "other_reason"),
+        "certificate": certificate("SH/2025/103004", "Kabir Das", "15 January 2025", "14 January 2027", ["Portability credit accepted: 12 months of earlier continuous cover."]),
+        "letter": letter("CLM-2026-57702", "SH/2025/103004", "Kabir Das", "from 12 June 2026 to 14 June 2026", [
+            "Your claim is rejected under clause 4.2 of the policy, Code-Excl02. Kidney stones are subject to a 24 month waiting period, and your policy began on 15 January 2025. The admission therefore falls inside the waiting period.",
+            "Separately, the claim was intimated to us 45 days after discharge, which is beyond the time limit in the policy."]),
+        "hospital": discharge("Kabir Das", "39 years, male", "12 June 2026", "14 June 2026", "Left ureteric calculus (8 mm)",
+                              "No known chronic illness. No previous stone disease.", "Admitted with left flank pain. Underwent left ureteroscopic lithotripsy. Recovery uneventful."),
+        "application": application("Kabir Das", ["Have you been diagnosed with or treated for any illness in the last 4 years? No.", "Previous health insurance: Yes, 12 months of continuous cover."]),
+    },
+    "case_8_any_reason_exception": {
+        "scenario": "A reason with no fixed checklist. Plastic surgery is rejected as cosmetic, but the clause allows reconstruction after burns, and the records show burns.",
+        "expected": ("Reason Not Supported", "no_exception"),
+        "certificate": certificate("SH/2025/103390", "Neha Kulkarni", "15 January 2025", "14 January 2027", []),
+        "letter": letter("CLM-2026-58015", "SH/2025/103390", "Neha Kulkarni", "from 5 July 2026 to 11 July 2026", [
+            "Your claim is rejected under clause 4.7 of the policy, as cosmetic or plastic surgery is excluded."]),
+        "hospital": discharge("Neha Kulkarni", "34 years, female", "5 July 2026", "11 July 2026", "Post-burn contracture of the neck, needing reconstruction",
+                              "Second degree burns to the neck from a kitchen fire on 2 February 2026.", "Admitted for release of the burn contracture with skin grafting. Recovery uneventful."),
+        "application": application("Neha Kulkarni", ["Have you been diagnosed with or treated for any illness in the last 4 years? No."]),
+    },
+    "case_9_any_reason_no_problem": {
+        "scenario": "A reason with no fixed checklist, where the rejection looks right. The generated checks may find no problem, but the tool must not say Reason Supported.",
+        "expected": ("Cannot Tell", "no_problem_found"),
+        "certificate": certificate("SH/2025/103712", "Rahul Bose", "15 January 2025", "14 January 2027", []),
+        "letter": letter("CLM-2026-58290", "SH/2025/103712", "Rahul Bose", "from 18 July 2026 to 19 July 2026", [
+            "Your claim is rejected under clause 4.7 of the policy, as cosmetic or plastic surgery is excluded."]),
+        "hospital": discharge("Rahul Bose", "29 years, male", "18 July 2026", "19 July 2026", "Rhinoplasty for cosmetic reasons",
+                              "No known illness. No injury. No burns.", "Elective rhinoplasty done at the patient's request to change the shape of the nose. Recovery uneventful."),
+        "application": application("Rahul Bose", ["Have you been diagnosed with or treated for any illness in the last 4 years? No."]),
     },
 }
 
@@ -225,7 +266,7 @@ def main() -> None:
             "application_form": str(folder.relative_to(ROOT.parent.parent) / "application_form.pdf") if case["application"] else "",
         }
         (folder / "customer_file.json").write_text(json.dumps(customer_file, indent=2))
-        manifest.append({"case": name, "scenario": case["scenario"], "expected_verdict": case["expected"][0], "expected_row": case["expected"][1]})
+        manifest.append({"case": name, "scenario": case["scenario"], "expected_verdict": case["expected"][0], "expected_decided_by": case["expected"][1]})
     (ROOT / "cases.json").write_text(json.dumps(manifest, indent=2))
     print(f"Wrote {len(manifest)} cases")
 

@@ -164,6 +164,7 @@ def test_live_reader_runs_through_the_pipeline_with_a_fake_transport(customer_fi
     def transport(payload):
         question = payload["messages"][1]["content"]
         ids = {
+            "separate reason": "other_reason", "state an exception": "clause_exception",
             "reason does the letter": "rejection_reason", "Which clause": "waiting_clause", "How many months": "waiting_months",
             "credit this customer": "continuity_credit_months", "waive this": "waiver", "cover start date": "cover_start",
             "break or lapse": "break_in_cover", "What illness": "illness_treated", "patient admitted": "admission_date",

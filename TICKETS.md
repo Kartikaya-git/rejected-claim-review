@@ -20,8 +20,8 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 - [x] Reading Questions return an answer with a quote and source, or "unclear"
 - [x] A quote that fails the word-for-word check makes its Checklist Item Not Found
 - [x] Cover length is calculated by the Date Checker, never by the LLM
-- [x] The Verdict Table gives all three Verdicts and names the row that applied
-- [x] An out-of-scope Rejection Reason gives Reason Not Covered and no Verdict
+- [x] The Conditions give all three Verdicts and name what decided
+- [x] Any other Rejection Reason gets a Review from Generated Checks, which can never say Reason Supported
 - [x] Behaviour tests run through the pipeline with recorded answers
 - [x] The API key is read from an untracked local file
 
@@ -35,9 +35,9 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 
 **Status:** done (six live runs on two synthetic cases each reached the expected Verdict and row)
 
-- [x] The Moratorium and existing-product deadline are confirmed from the circular text; the 36 month limits rest on secondary sources, recorded per rule
+- [x] The Moratorium and existing-product deadline are confirmed from the circular text; the 36 month look-back rests on a secondary source, recorded per rule
 - [x] The Rule Store holds dated Rule Versions with sources, and adding one leaves the others unchanged
-- [x] The Pre-Existing Disease Evidence Checklist and Verdict Table rows work
+- [x] The Pre-Existing Disease Evidence Checklist and Conditions work
 - [x] Each Review shows the Rule Versions used
 - [x] An older claim uses the older Rule Version
 - [x] A contested transition raises a Transition Flag
@@ -78,7 +78,7 @@ Source: [SPEC.md](SPEC.md). Vocabulary: [CONTEXT.md](CONTEXT.md). This file is t
 - [x] 4-5 tuning cases and 10-12 frozen cases are saved before any run, from ombudsman awards and consumer commission orders
 - [x] Cases are anonymised, link to their source, and mix Customer wins and insurer wins
 - [x] Case input holds the facts, Rejection Reason and quoted clause, with the conclusion removed
-- [ ] The Checklists and Verdict Table are frozen after tuning, and the frozen cases are run once
+- [ ] The Checklists and Conditions are frozen after tuning, and the frozen cases are run once
 - [ ] Judgement Test results are compared with "the Customer always wins" and one plain LLM call
 - [x] 5-6 Link-Following Tests use real policies with labelled synthetic traps, including a different illness name and unusual clause wording, compared with plain chunk retrieval
 - [ ] The report gives Verdict match, reason match, Cannot Tell rate and trap catch rate

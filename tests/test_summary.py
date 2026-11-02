@@ -41,18 +41,10 @@ def test_cannot_tell_says_what_is_missing(customer_file, answers):
     assert "Cover start date" in summary.why
 
 
-def test_out_of_scope_reason_is_stated(customer_file, answers):
-    answers["rejection_reason"] = Answer("other", "Your claim is rejected", "rejection_letter")
-
+def test_summary_is_readable_and_keeps_the_decided_by_as_a_detail(customer_file, answers):
     text = format_summary(review(customer_file, answers))
 
-    assert "Reason Not Covered" in text
-
-
-def test_summary_is_readable_and_keeps_the_table_row_as_a_detail(customer_file, answers):
-    text = format_summary(review(customer_file, answers))
-
-    assert text.index("Verdict: Reason Supported") < text.index("Table row: WP-5")
+    assert text.index("Verdict: Reason Supported") < text.index("Decided by: all_conditions_true")
     assert "Clause relied on:" in text
 
 
@@ -67,6 +59,8 @@ def test_a_rejected_quote_gives_cannot_tell_not_a_false_absence():
     answers = {
         "rejection_reason": Answer("pre_existing_disease", "diabetes is a pre-existing disease", "rejection_letter"),
         "rejection_basis": Answer("waiting_period", "the waiting period applies", "rejection_letter"),
+        "clause_exception": Answer.not_found(),
+        "other_reason": Answer.not_found(),
         "ped_definition": Answer.not_found(),
         "ped_exclusion": Answer("6.1", "6.1 Pre-existing diseases", "policy_wording"),
         "waiting_months": Answer("36", "expiry of 36 months", "policy_wording"),

@@ -62,10 +62,10 @@ def run(which: str) -> dict:
         print(f"Running {case['id']}", file=sys.stderr, flush=True)
         review = review_claim(customer_file(case), CachedReader(reader, cache))
         plain = plain_llm(case, reader, cache)
-        verdict = review.verdict.value if review.verdict else "Reason Not Covered"
+        verdict = review.verdict.value
         results.append({
-            "id": case["id"], "expected": case["expected_verdict"], "expected_rows": case["expected_rows"],
-            "verdict": verdict, "row": review.table_row, "plain_llm": plain["verdict"], "plain_reason": plain.get("reason"),
+            "id": case["id"], "expected": case["expected_verdict"], "expected_decided_by": case["expected_decided_by"],
+            "verdict": verdict, "row": review.decided_by, "plain_llm": plain["verdict"], "plain_reason": plain.get("reason"),
             "next_step": review.next_step, "transition_flag": review.transition_flag,
             "items": [{"id": i.id, "status": i.status.value, "value": i.value, "quote": i.quote, "note": i.note} for i in review.items],
         })
@@ -84,7 +84,7 @@ if __name__ == "__main__":
     rows = output["results"]
     print(f"Model {output['model']}")
     print(f"Tool {score(rows, 'verdict')}  Plain LLM {score(rows, 'plain_llm')}  Always Customer wins {sum(r['expected'] == 'Reason Not Supported' for r in rows)}/{len(rows)}")
-    print(f"Reason match {sum(r['row'] in r['expected_rows'] for r in rows)}/{len(rows)}  Cannot Tell {sum(r['verdict'] == 'Cannot Tell' for r in rows)}/{len(rows)}")
+    print(f"Reason match {sum(r['row'] in r['expected_decided_by'] for r in rows)}/{len(rows)}  Cannot Tell {sum(r['verdict'] == 'Cannot Tell' for r in rows)}/{len(rows)}")
     for r in rows:
         missing = [i["id"] for i in r["items"] if i["status"] != "Found" and i["id"] not in ("waiver", "continuity_credit_months", "moratorium_clause", "ped_definition")]
         print(f"{r['id']:4} expected {r['expected']:21} tool {r['verdict']:21} {str(r['row']):6} plain {r['plain_llm']:21} {missing}")

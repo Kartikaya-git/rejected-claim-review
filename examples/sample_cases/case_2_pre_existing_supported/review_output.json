@@ -146,6 +146,20 @@
       "search_trace": []
     },
     {
+      "id": "clause_exception",
+      "label": "Exception in the clause",
+      "status": "Not Found",
+      "required": false,
+      "value": null,
+      "quote": null,
+      "source": null,
+      "note": null,
+      "location": null,
+      "search_trace": [
+        "Searched for Exception in the clause with Diabetic foot ulcer, left foot, with cellulitis: clause 4.1, clause 4.2, clause 2.15, clause 2.11"
+      ]
+    },
+    {
       "id": "condition_before_cover",
       "label": "Condition existed before cover",
       "status": "Found",
@@ -201,32 +215,66 @@
     "credit_months": 0,
     "period_ends": "2028-01-15",
     "period_passed": false,
-    "applied_months": 36,
     "moratorium_months": 60,
     "moratorium_ends": "2030-01-15",
     "moratorium_complete": false
   },
-  "table_row": "PE-12",
+  "decided_by": "all_conditions_true",
   "reason_not_covered": false,
+  "conditions": [
+    {
+      "id": "no_waiver",
+      "label": "No waiver applies",
+      "truth": "True",
+      "why": "No waiver applies",
+      "next_step": "",
+      "evidence": null
+    },
+    {
+      "id": "no_exception",
+      "label": "No exception in the clause applies",
+      "truth": "True",
+      "why": "No exception in the clause applies",
+      "next_step": "",
+      "evidence": null
+    },
+    {
+      "id": "condition_existed",
+      "label": "The condition existed before cover",
+      "truth": "True",
+      "why": "The condition existed before cover",
+      "next_step": "",
+      "evidence": "condition_before_cover"
+    },
+    {
+      "id": "same_illness",
+      "label": "The illness is that condition or its complication",
+      "truth": "True",
+      "why": "The illness is that condition or its complication",
+      "next_step": "",
+      "evidence": "same_condition"
+    },
+    {
+      "id": "within_look_back",
+      "label": "The condition falls within the Look-Back Limit",
+      "truth": "True",
+      "why": "The condition falls within the Look-Back Limit",
+      "next_step": "",
+      "evidence": "prior_condition_date"
+    },
+    {
+      "id": "period_not_ended",
+      "label": "The Waiting Period had not ended at admission",
+      "truth": "True",
+      "why": "The Waiting Period is 36 months, so it ends on 2028-01-15. Admission was on 2026-06-10, so it was not complete.",
+      "next_step": "",
+      "evidence": "waiting_months"
+    }
+  ],
+  "other_reason": null,
   "rule_versions": [
     {
       "id": "ped_look_back_months",
-      "value": 36,
-      "valid_from": "2024-04-01",
-      "valid_until": null,
-      "source": "https://royalsundaram.in/assets/Websiteupdate-Healthregulations.pdf",
-      "evidence": "insurer compliance note"
-    },
-    {
-      "id": "ped_max_waiting_months",
-      "value": 36,
-      "valid_from": "2024-04-01",
-      "valid_until": null,
-      "source": "https://www.businesstoday.in/amp/personal-finance/insurance/story/irdai-reduces-pre-existing-disease-waiting-period-from-4-to-3-years-here-is-what-existing-policyholders-should-know-425325-2024-04-12",
-      "evidence": "press"
-    },
-    {
-      "id": "specific_max_waiting_months",
       "value": 36,
       "valid_from": "2024-04-01",
       "valid_until": null,

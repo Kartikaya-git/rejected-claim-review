@@ -78,6 +78,22 @@ WAITING_PERIOD_CHECKLIST = (
         ("hospital_summary",),
     ),
     ChecklistItem(
+        "clause_exception",
+        "Exception in the clause",
+        "Does the policy state an exception that stops the clause cited in the rejection letter applying, such as a "
+        "cause or circumstance it says the clause does not cover, and do the records show this claim meets that "
+        "exception? Answer yes only if both are true, and quote the exception. Answer unclear if the records do not "
+        "settle whether it is met. Otherwise answer not_found.",
+        AnswerType.YES_NO,
+        POLICY,
+        required=False,
+        search_query="waiting period does not apply if except unless arising from",
+        keywords="waiting period exception does not apply unless except",
+        uses_illness=True,
+        context=("rejection_letter", "hospital_summary"),
+        codes=("Excl02",),
+    ),
+    ChecklistItem(
         "illness_under_clause",
         "Illness falls under the clause",
         "Does the treated illness fall under the waiting period clause cited in the rejection letter? "
@@ -156,6 +172,22 @@ PRE_EXISTING_DISEASE_CHECKLIST = (
     _SHARED["illness_treated"],
     _SHARED["admission_date"],
     ChecklistItem(
+        "clause_exception",
+        "Exception in the clause",
+        "Does the policy state an exception that stops the clause cited in the rejection letter applying, such as a "
+        "cause or circumstance it says the clause does not cover, and do the records show this claim meets that "
+        "exception? Answer yes only if both are true, and quote the exception. Answer unclear if the records do not "
+        "settle whether it is met. Otherwise answer not_found.",
+        AnswerType.YES_NO,
+        POLICY,
+        required=False,
+        search_query="pre-existing disease exclusion does not apply if except unless arising from",
+        keywords="pre-existing exception does not apply unless except",
+        uses_illness=True,
+        context=("rejection_letter", "hospital_summary"),
+        codes=("Excl01",),
+    ),
+    ChecklistItem(
         "condition_before_cover",
         "Condition existed before cover",
         "Do the records show that the condition relied on in the rejection letter was diagnosed or treated before "
@@ -194,6 +226,77 @@ PRE_EXISTING_DISEASE_CHECKLIST = (
         context=("rejection_letter",),
     ),
 )
+
+CLAIM_DOCUMENTS = ("policy_wording", "policy_certificate", "hospital_summary", "application_form")
+
+ANY_REASON_CHECKLIST = (
+    _SHARED["illness_treated"],
+    ChecklistItem(
+        "cited_clause",
+        "Clause relied on",
+        "Which clause does the rejection letter rely on? Give its number or title.",
+        AnswerType.TEXT,
+        POLICY,
+        required=False,
+        retries=True,
+        context=("rejection_letter",),
+        search_query="clause cited in the rejection letter exclusion condition",
+        keywords="exclusion condition clause",
+        uses_illness=True,
+    ),
+    ChecklistItem(
+        "fraud_alleged",
+        "Fraud alleged",
+        "Does the letter allege fraud or forged documents? Answer yes and quote it. Otherwise answer not_found.",
+        AnswerType.YES_NO,
+        ("rejection_letter",),
+        required=False,
+    ),
+    ChecklistItem(
+        "waiver",
+        "Waiver or change to the clause",
+        "Does the certificate or an add-on waive or change the clause relied on in the rejection letter for this "
+        "customer? Answer yes only for a term that covers this claim, and quote it. Otherwise answer not_found.",
+        AnswerType.YES_NO,
+        POLICY,
+        required=False,
+        context=("rejection_letter",),
+        search_query="waiver endorsement add-on optional cover changes this term",
+        keywords="waiver endorsement add-on",
+    ),
+    ChecklistItem(
+        "clause_exception",
+        "Exception in the clause",
+        "Does the policy state an exception that stops the clause cited in the rejection letter applying, such as a "
+        "cause or circumstance it says the clause does not cover, and do the records show this claim meets that "
+        "exception? Answer yes only if both are true, and quote the exception. Answer unclear if the records do not "
+        "settle whether it is met. Otherwise answer not_found.",
+        AnswerType.YES_NO,
+        POLICY,
+        required=False,
+        search_query="does not apply if except unless arising from",
+        keywords="exception does not apply unless except",
+        uses_illness=True,
+        context=("rejection_letter", "hospital_summary"),
+    ),
+)
+
+
+def generated_item(number: int, fact: str) -> ChecklistItem:
+    """The letter is context only, so an insurer's claim cannot prove itself."""
+    return ChecklistItem(
+        f"generated_{number}",
+        fact,
+        f"Do the documents show that this is true: {fact} Answer yes or no, and quote what shows it. Answer unclear "
+        "if they do not settle it, or if settling it needs a calculation.",
+        AnswerType.YES_NO,
+        CLAIM_DOCUMENTS,
+        required=False,
+        context=("rejection_letter",),
+        search_query=fact,
+        keywords=fact,
+    )
+
 
 CHECKLISTS = {
     RejectionReason.WAITING_PERIOD: WAITING_PERIOD_CHECKLIST,

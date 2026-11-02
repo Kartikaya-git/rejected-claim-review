@@ -68,15 +68,19 @@ def show_review(review) -> None:
     show_summary(review)
     if review.transition_flag:
         st.warning(f"Transition Flag: {review.transition_flag}")
-    if review.table_row:
-        st.caption(f"Verdict Table row {review.table_row}")
+    if review.other_reason:
+        st.warning(f'Other reason in the letter, not checked: "{review.other_reason}"')
+    if review.conditions:
+        st.subheader("Conditions for the rejection to hold")
+        for condition in review.conditions:
+            st.write(f"**{condition.truth.value}:** {condition.label}")
 
     if review.date_check:
         check = review.date_check
         st.subheader("Date check")
         st.write(
             f"Cover start {check.cover_start}, admission {check.admission_date}. "
-            f"Waiting Period stated: {check.waiting_months} months, applied: {check.applied_months}, "
+            f"Waiting Period: {check.waiting_months} months, "
             f"credit: {check.credit_months}. Ends: {check.period_ends}. Passed: {check.period_passed}. "
             f"Moratorium complete: {check.moratorium_complete}."
         )

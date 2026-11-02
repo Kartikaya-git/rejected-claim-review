@@ -42,14 +42,14 @@ def main() -> int:
         except ReaderError as error:
             log(f"case {number}/{len(cases)} stopped: {error}")
             return 1
-        verdict = review.verdict.value if review.verdict else "Reason Not Covered"
+        verdict = review.verdict.value
         (folder / "review_output.txt").write_text(f"Model: {reader.models[0]}\n\n{format_summary(review)}\n\nEvidence Checklist\n" + "\n".join(
             f"- {i.status.value}: {i.label}" + (f' = {i.value}' if i.value else "") + (f' | "{i.quote}" ({i.location or i.source})' if i.quote else "") + (f" | {i.note}" if i.note else "")
             for i in review.items) + "\n")
         (folder / "review_output.json").write_text(json.dumps(asdict(review), indent=2, default=str))
-        match = verdict == case["expected_verdict"] and review.table_row == case["expected_row"]
+        match = verdict == case["expected_verdict"] and review.decided_by == case["expected_decided_by"]
         results.append(match)
-        log(f"case {number}/{len(cases)} done: {verdict}, row {review.table_row}, expected {case['expected_verdict']} {case['expected_row']}, {'MATCH' if match else 'DIFFERENT'} ({time.time() - started:.0f}s)")
+        log(f"case {number}/{len(cases)} done: {verdict}, decided by {review.decided_by}, expected {case['expected_verdict']} {case['expected_decided_by']}, {'MATCH' if match else 'DIFFERENT'} ({time.time() - started:.0f}s)")
     log(f"finished: {sum(results)}/{len(results)} matched")
     return 0
 

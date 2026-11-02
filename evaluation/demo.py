@@ -35,7 +35,7 @@ def main() -> None:
         print(f"case {number}/{len(DEMO_CASES)} {case_id}: started", flush=True)
         started = time.time()
         review = review_claim(CustomerFile(**{f: case[f] for f in fields}), reader)
-        verdict = review.verdict.value if review.verdict else "Reason Not Covered"
+        verdict = review.verdict.value
         print(f"case {number}/{len(DEMO_CASES)} {case_id}: {verdict}, row {review.table_row}, expected {case['expected_verdict']} ({time.time() - started:.0f}s)", flush=True)
         report.append(f"## {case_id}\n\n**Rejection letter:** {case['rejection_letter']}\n\n**Ombudsman outcome maps to:** {case['expected_verdict']}\n\n```text\n{format_summary(review)}\n```\n")
         (HERE / "results" / "demo.md").write_text("\n".join(report))

@@ -5,9 +5,17 @@ First-pass review, not advice or a decision.
 Rejection reason: Pre-Existing Disease
 Clause in question: Clause 4.1 – Pre-Existing Diseases (Code-Excl01)
 Verdict: Cannot Tell
-Why: The rejection relies on non-disclosure, and the application form is not available.
+Why: The application form is not available or does not settle this.
 Next step: Obtain the application form to see what was declared.
-Table row: PE-13
+Conditions for the rejection to hold:
+  True: No waiver applies
+  True: No exception in the clause applies
+  True: The condition existed before cover
+  True: The illness is that condition or its complication
+  True: The condition falls within the Look-Back Limit
+  True: The Moratorium was not complete at admission
+  Unknown: The condition was not declared
+Decided by: unknown_conditions
 
 Evidence Checklist
 - Found: Basis of the rejection = non_disclosure | "Your claim is rejected under clause 5.1 of the policy, for non-disclosure of a material fact." (rejection_letter)
@@ -21,6 +29,7 @@ Evidence Checklist
 - Found: Break in cover = no | "Break in cover: None" (policy_certificate)
 - Found: Illness treated = Unstable angina, ischaemic heart disease | "Final diagnosis: Unstable angina, ischaemic heart disease" (hospital_summary)
 - Found: Admission date = 2026-06-20 | "Date of admission: 20 June 2026" (hospital_summary)
+- Not Found: Exception in the clause
 - Found: Condition existed before cover = yes | "Ischaemic heart disease, diagnosed on 9 November 2023, on medication." (hospital_summary)
 - Found: Latest diagnosis or treatment before cover = 2023-11-09 | "Ischaemic heart disease, diagnosed on 9 November 2023, on medication." (hospital_summary)
 - Found: Illness is that condition or its complication = yes | "Final diagnosis: Unstable angina, ischaemic heart disease" (hospital_summary)

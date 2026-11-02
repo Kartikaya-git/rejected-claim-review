@@ -17,6 +17,12 @@ class RejectionReason(str, Enum):
     OTHER = "other"
 
 
+class Truth(str, Enum):
+    TRUE = "True"
+    FALSE = "False"
+    UNKNOWN = "Unknown"
+
+
 class ItemStatus(str, Enum):
     FOUND = "Found"
     NOT_FOUND = "Not Found"
@@ -112,6 +118,16 @@ class ItemResult:
 
 
 @dataclass(frozen=True)
+class Condition:
+    id: str
+    label: str
+    truth: Truth
+    why: str
+    next_step: str
+    evidence: str | None = None
+
+
+@dataclass(frozen=True)
 class DateCheck:
     cover_start: date
     admission_date: date
@@ -119,7 +135,6 @@ class DateCheck:
     credit_months: int
     period_ends: date | None
     period_passed: bool
-    applied_months: int | None
     moratorium_months: int
     moratorium_ends: date
     moratorium_complete: bool
@@ -132,7 +147,9 @@ class Review:
     next_step: str
     items: list[ItemResult] = field(default_factory=list)
     date_check: DateCheck | None = None
-    table_row: str | None = None
-    reason_not_covered: bool = False
+    decided_by: str | None = None
+    conditions: list[Condition] = field(default_factory=list)
+    other_reason: str | None = None
+    checks_generated: bool = False
     rule_versions: list[RuleVersion] = field(default_factory=list)
     transition_flag: str | None = None

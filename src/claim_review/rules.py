@@ -23,10 +23,6 @@ class RuleVersion:
 RULE_VERSIONS = (
     RuleVersion("ped_look_back_months", 48, None, date(2024, 3, 31), CIRCULAR_2020, "circular text, reproduced"),
     RuleVersion("ped_look_back_months", 36, NEW_RULES_FROM, None, INSURER_NOTE_2024, "insurer compliance note"),
-    RuleVersion("ped_max_waiting_months", 48, None, date(2024, 3, 31), PRESS_2024, "press"),
-    RuleVersion("ped_max_waiting_months", 36, NEW_RULES_FROM, None, PRESS_2024, "press"),
-    RuleVersion("specific_max_waiting_months", 48, None, date(2024, 3, 31), PRESS_2024, "press"),
-    RuleVersion("specific_max_waiting_months", 36, NEW_RULES_FROM, None, INSURER_NOTE_2024, "insurer compliance note"),
     RuleVersion("moratorium_months", 96, None, date(2024, 3, 31), PRESS_2024, "press"),
     RuleVersion("moratorium_months", 60, NEW_RULES_FROM, None, CIRCULAR_2024, "circular text, reproduced"),
 )

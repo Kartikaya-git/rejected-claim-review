@@ -21,7 +21,7 @@ _Avoid_: Approval, sign-off
 ### Rules
 
 **Rule Version**:
-A regulator rule with the dates it applied from and until, such as the maximum Waiting Period for a Pre-Existing Disease.
+A regulator rule with the dates it applied from and until, such as the Moratorium length or the Look-Back Limit.
 _Avoid_: Current rule, policy rule
 
 **Moratorium**:
@@ -86,9 +86,13 @@ _Avoid_: Log, hop history
 A narrow question an LLM answers from the documents, with a supporting quote or "unclear".
 _Avoid_: Prompt, judgement call
 
-**Verdict Table**:
-The fixed rules that turn Checklist Items, Reading Question answers and exact date checks into a Verdict.
-_Avoid_: Decision logic, scoring model
+**Condition**:
+One thing that must hold for a rejection to stand, worked out by code from Checklist Items, Reading Question answers and exact date checks. Each is True, False or Unknown. Any False gives Reason Not Supported, all True gives Reason Supported, and anything else gives Cannot Tell. All True means the checks found no problem, not that the rejection is proven right.
+_Avoid_: Decision logic, scoring model, Verdict Table
+
+**Generated Check**:
+A fact the LLM says a rejection needs, read from the cited clause when the Rejection Reason has no fixed checklist. It is checked like a Checklist Item, but it is not tested, so it can raise a problem and can never give Reason Supported.
+_Avoid_: Dynamic checklist
 
 ### Testing
 

@@ -1,27 +1,14 @@
 from dataclasses import dataclass
 
-from claim_review.models import ItemResult, ItemStatus, RejectionReason, Review
+from claim_review.conditions import ALL_TRUE, NO_PROBLEM_FOUND, OTHER_REASON
+from claim_review.models import ItemResult, ItemStatus, RejectionReason, Review, Truth
 
 REASON_NAMES = {
     RejectionReason.WAITING_PERIOD: "Waiting Period",
     RejectionReason.PRE_EXISTING_DISEASE: "Pre-Existing Disease",
     RejectionReason.OTHER: "Other",
 }
-CLAUSE_ITEMS = ("waiting_clause", "ped_exclusion")
-ROW_EVIDENCE = {
-    "WP-3": "waiver",
-    "WP-4": "illness_under_clause",
-    "WP-5": "waiting_months",
-    "WP-6": "waiting_months",
-    "PE-4": "waiver",
-    "PE-6": "same_condition",
-    "PE-7": "prior_condition_date",
-    "PE-8": "moratorium_clause",
-    "PE-9": "declared_on_application",
-    "PE-10": "declared_on_application",
-    "PE-11": "waiting_months",
-    "PE-12": "waiting_months",
-}
+CLAUSE_ITEMS = ("waiting_clause", "ped_exclusion", "cited_clause")
 
 
 @dataclass(frozen=True)
@@ -33,57 +20,41 @@ class ReviewSummary:
     clause_quote: str | None
     clause_location: str | None
     next_step: str
-    table_row: str | None
+    decided_by: str | None
 
 
-def _found(review: Review, item_id: str) -> ItemResult | None:
+def _found(review: Review, item_id: str | None) -> ItemResult | None:
     item = next((i for i in review.items if i.id == item_id), None)
     return item if item and item.status is ItemStatus.FOUND else None
 
 
-def _period_reason(review: Review) -> str:
-    check = review.date_check
-    credit = f", with {check.credit_months} months of credit" if check.credit_months else ""
-    state = "was complete" if check.period_passed else "was not complete"
-    return (
-        f"The Waiting Period is {check.applied_months} months{credit}, so it ends on {check.period_ends}. "
-        f"Admission was on {check.admission_date}, so it {state}."
-    )
+def _deciding_conditions(review: Review) -> list:
+    if review.decided_by == ALL_TRUE:
+        last = review.conditions[-1:]
+        return last
+    wanted = Truth.FALSE if any(c.truth is Truth.FALSE for c in review.conditions) else Truth.UNKNOWN
+    picked = [c for c in review.conditions if c.truth is wanted]
+    return picked[:1] if wanted is Truth.FALSE else picked
 
 
 def _why(review: Review) -> str:
-    row = review.table_row
-    missing = [i.label for i in review.items if i.required and i.status is not ItemStatus.FOUND]
-    missing += [i.label for i in review.items if i.status is ItemStatus.UNCLEAR and not i.required]
-    if row in ("WP-5", "WP-6", "PE-11", "PE-12"):
-        return _period_reason(review)
-    reasons = {
-        "WP-1": "Evidence is missing or unclear: " + ", ".join(missing) + ".",
-        "PE-1": "Evidence is missing or unclear: " + ", ".join(missing) + ".",
-        "WP-2": "A break in cover was found, so continuous cover cannot be confirmed.",
-        "PE-3": "A break in cover was found, so continuous cover cannot be confirmed.",
-        "WP-3": "The Customer File shows a waiver of this Waiting Period.",
-        "PE-4": "The Customer File shows a waiver of this Waiting Period.",
-        "WP-4": "The illness treated does not appear to fall under the cited clause.",
-        "PE-2": "The letter alleges fraud, which this tool does not assess.",
-        "PE-5": "The Customer File shows no earlier condition.",
-        "PE-6": "The illness treated does not appear to be the earlier condition or its complication.",
-        "PE-7": "The latest recorded diagnosis or treatment falls before the Look-Back Limit.",
-        "PE-8": "The Moratorium appears complete, and the rejection relies on non-disclosure.",
-        "PE-9": "The application form shows the condition was declared.",
-        "PE-10": "The condition came before cover and was not declared on the application form.",
-        "PE-13": "The rejection relies on non-disclosure, and the application form is not available.",
-        "PE-14": "The length of the Waiting Period was not found.",
-    }
-    return reasons.get(row, "The Rejection Reason could not be identified.")
+    if review.decided_by == "fraud_alleged":
+        return "The letter alleges fraud, which this tool does not assess."
+    if review.decided_by == NO_PROBLEM_FOUND:
+        return "The checks generated from the clause found no problem. They are not tested, so this tool will not say the rejection is supported."
+    if review.decided_by == OTHER_REASON:
+        return "The reason checked does not hold up, but the letter gives another reason this tool did not check."
+    picked = _deciding_conditions(review)
+    if not picked:
+        return "The Rejection Reason could not be identified."
+    return " ".join(dict.fromkeys(c.why for c in picked))
 
 
 def summarise(review: Review) -> ReviewSummary:
     reason = REASON_NAMES.get(review.rejection_reason, "Not identified")
-    if review.reason_not_covered:
-        return ReviewSummary(reason, None, "Reason Not Covered", "This tool reviews only Pre-Existing Disease and Waiting Period rejections.", None, None, review.next_step, None)
     cited = next((found.value for i in CLAUSE_ITEMS if (found := _found(review, i))), None)
-    evidence = _found(review, ROW_EVIDENCE.get(review.table_row, ""))
+    picked = _deciding_conditions(review)
+    evidence = _found(review, picked[0].evidence) if picked else None
     return ReviewSummary(
         reason,
         cited,
@@ -92,7 +63,7 @@ def summarise(review: Review) -> ReviewSummary:
         evidence.quote if evidence else None,
         (evidence.location or evidence.source) if evidence else None,
         review.next_step,
-        review.table_row,
+        review.decided_by,
     )
 
 
@@ -107,6 +78,13 @@ def format_summary(review: Review) -> str:
     lines.append(f"Next step: {s.next_step}")
     if review.transition_flag:
         lines.append(f"Transition Flag: {review.transition_flag}")
-    if s.table_row:
-        lines.append(f"Table row: {s.table_row}")
+    if review.other_reason:
+        lines.append(f'Other reason in the letter, not checked: "{review.other_reason}"')
+    if review.checks_generated:
+        lines.append("Checks: generated from the clause for this claim, not tested.")
+    if review.conditions:
+        lines.append("Conditions for the rejection to hold:")
+        lines += [f"  {c.truth.value}: {c.label}" for c in review.conditions]
+    if s.decided_by:
+        lines.append(f"Decided by: {s.decided_by}")
     return "\n".join(lines)

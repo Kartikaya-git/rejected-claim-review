@@ -146,6 +146,20 @@
       "search_trace": []
     },
     {
+      "id": "clause_exception",
+      "label": "Exception in the clause",
+      "status": "Found",
+      "required": false,
+      "value": "yes",
+      "quote": "The pre-existing disease waiting period is waived for hypertension for this insured person, after underwriter review.",
+      "source": "policy_certificate",
+      "note": null,
+      "location": null,
+      "search_trace": [
+        "Searched for Exception in the clause with Hypertensive urgency: clause 4.1, clause 4.2, clause 2.15, clause 4.6"
+      ]
+    },
+    {
       "id": "condition_before_cover",
       "label": "Condition existed before cover",
       "status": "Found",
@@ -163,7 +177,7 @@
       "status": "Found",
       "required": false,
       "value": "2023-08-12",
-      "quote": "Past history: Hypertension, diagnosed on 12 August 2023, on regular treatment.",
+      "quote": "Hypertension, diagnosed on 12 August 2023, on regular treatment.",
       "source": "hospital_summary",
       "note": null,
       "location": null,
@@ -201,32 +215,66 @@
     "credit_months": 0,
     "period_ends": "2028-01-15",
     "period_passed": false,
-    "applied_months": 36,
     "moratorium_months": 60,
     "moratorium_ends": "2030-01-15",
     "moratorium_complete": false
   },
-  "table_row": "PE-4",
+  "decided_by": "no_waiver",
   "reason_not_covered": false,
+  "conditions": [
+    {
+      "id": "no_waiver",
+      "label": "No waiver applies",
+      "truth": "False",
+      "why": "The Customer File shows a waiver of this Waiting Period.",
+      "next_step": "The Customer File shows a waiver. Raise it with the insurer, citing the quoted term.",
+      "evidence": "waiver"
+    },
+    {
+      "id": "no_exception",
+      "label": "No exception in the clause applies",
+      "truth": "False",
+      "why": "The policy states an exception to this clause, and this claim appears to meet it.",
+      "next_step": "The clause has an exception this claim appears to meet. Raise it with the insurer, citing the quoted term.",
+      "evidence": "clause_exception"
+    },
+    {
+      "id": "condition_existed",
+      "label": "The condition existed before cover",
+      "truth": "True",
+      "why": "The condition existed before cover",
+      "next_step": "",
+      "evidence": "condition_before_cover"
+    },
+    {
+      "id": "same_illness",
+      "label": "The illness is that condition or its complication",
+      "truth": "True",
+      "why": "The illness is that condition or its complication",
+      "next_step": "",
+      "evidence": "same_condition"
+    },
+    {
+      "id": "within_look_back",
+      "label": "The condition falls within the Look-Back Limit",
+      "truth": "True",
+      "why": "The condition falls within the Look-Back Limit",
+      "next_step": "",
+      "evidence": "prior_condition_date"
+    },
+    {
+      "id": "period_not_ended",
+      "label": "The Waiting Period had not ended at admission",
+      "truth": "True",
+      "why": "The Waiting Period is 36 months, so it ends on 2028-01-15. Admission was on 2026-05-02, so it was not complete.",
+      "next_step": "",
+      "evidence": "waiting_months"
+    }
+  ],
+  "other_reason": null,
   "rule_versions": [
     {
       "id": "ped_look_back_months",
-      "value": 36,
-      "valid_from": "2024-04-01",
-      "valid_until": null,
-      "source": "https://royalsundaram.in/assets/Websiteupdate-Healthregulations.pdf",
-      "evidence": "insurer compliance note"
-    },
-    {
-      "id": "ped_max_waiting_months",
-      "value": 36,
-      "valid_from": "2024-04-01",
-      "valid_until": null,
-      "source": "https://www.businesstoday.in/amp/personal-finance/insurance/story/irdai-reduces-pre-existing-disease-waiting-period-from-4-to-3-years-here-is-what-existing-policyholders-should-know-425325-2024-04-12",
-      "evidence": "press"
-    },
-    {
-      "id": "specific_max_waiting_months",
       "value": 36,
       "valid_from": "2024-04-01",
       "valid_until": null,

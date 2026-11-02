@@ -36,6 +36,8 @@ def base_answers():
         "illness_treated": Answer("Kidney stones", "Diagnosis: renal calculi", "hospital_summary"),
         "admission_date": Answer(date(2024, 6, 10).isoformat(), "Date of admission: 10 June 2024", "hospital_summary"),
         "illness_under_clause": Answer("yes", "Diagnosis: renal calculi", "hospital_summary"),
+        "clause_exception": Answer.not_found(),
+        "other_reason": Answer.not_found(),
     }
 
 

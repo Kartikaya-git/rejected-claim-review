@@ -2,7 +2,7 @@ import sys
 from dataclasses import replace
 from datetime import date
 
-from claim_review.checklists import CHECKLISTS
+from claim_review.checklists import ANY_REASON_CHECKLIST, CHECKLISTS, generated_item
 from claim_review.date_checker import check_cover
 from claim_review.evidence import dates_in, months_in, quote_in_source
 from claim_review.models import (
@@ -22,7 +22,13 @@ from claim_review.policy_index import Clause, build_index
 from claim_review.reader import Reader, ReadingQuestion
 from claim_review.rules import RULE_VERSIONS, RuleVersion, active_rule_sets, rule_set
 from claim_review.search import Embedder, LocalEmbedder, PolicySearch
-from claim_review.verdict_table import Outcome, decide_pre_existing_disease, decide_waiting_period
+from claim_review.conditions import (
+    Outcome,
+    any_reason_outcome,
+    limit_to_checked_reason,
+    pre_existing_disease_outcome,
+    waiting_period_outcome,
+)
 
 LONG_DOCUMENT_CHARS = 6000
 
@@ -34,8 +40,8 @@ ILLNESS_ALIASES_QUESTION = ReadingQuestion(
 )
 
 DECIDERS = {
-    RejectionReason.WAITING_PERIOD: (decide_waiting_period, "specific_max_waiting_months"),
-    RejectionReason.PRE_EXISTING_DISEASE: (decide_pre_existing_disease, "ped_max_waiting_months"),
+    RejectionReason.WAITING_PERIOD: waiting_period_outcome,
+    RejectionReason.PRE_EXISTING_DISEASE: pre_existing_disease_outcome,
 }
 
 REJECTION_REASON_QUESTION = ReadingQuestion(
@@ -44,6 +50,24 @@ REJECTION_REASON_QUESTION = ReadingQuestion(
     "that existed before cover, even if it also mentions a waiting period. Answer waiting_period if it relies on a "
     "waiting period for a named illness or treatment, with no claim that it existed before cover. Otherwise answer other.",
     AnswerType.TEXT,
+)
+
+
+MAX_GENERATED_CHECKS = 5
+CONDITIONS_QUESTION = ReadingQuestion(
+    "rejection_conditions",
+    "Read the clause the rejection letter relies on. List the facts that must all be true for that clause to justify "
+    f"this rejection, at most {MAX_GENERATED_CHECKS}, each a short statement about this claim that the claim documents "
+    "could prove or disprove. Put them in value, separated by ' | '. Quote the clause.",
+    AnswerType.TEXT,
+)
+
+OTHER_REASON_QUESTION = ReadingQuestion(
+    "other_reason",
+    "Does the letter also reject the claim for a separate reason, such as a lapsed policy, late intimation or an "
+    "excluded treatment? A waiting period, a pre-existing disease and its non-disclosure count as one reason, not "
+    "separate ones. Answer yes and quote the separate reason. Otherwise answer not_found.",
+    AnswerType.YES_NO,
 )
 
 
@@ -219,6 +243,13 @@ def _read_rejection_reason(documents: dict[str, str], reader: Reader) -> Rejecti
         return None
 
 
+def _read_other_reason(documents: dict[str, str], reader: Reader) -> str | None:
+    answer = reader.answer(OTHER_REASON_QUESTION, _candidates(("rejection_letter",), documents))
+    if answer.value == "yes" and quote_in_source(answer.quote, documents["rejection_letter"]):
+        return answer.quote
+    return None
+
+
 def _flag_shared_quote(items: dict[str, ItemResult]) -> None:
     """A Waiting Period and a credit are separate facts, so one line cannot prove both."""
     length, credit = items["waiting_months"], items["continuity_credit_months"]
@@ -228,9 +259,7 @@ def _flag_shared_quote(items: dict[str, ItemResult]) -> None:
         )
 
 
-def _date_check(
-    items: dict[str, ItemResult], rules: dict[str, RuleVersion], cap_rule: str
-) -> DateCheck | None:
+def _date_check(items: dict[str, ItemResult], rules: dict[str, RuleVersion]) -> DateCheck | None:
     if any(items[i].status is not ItemStatus.FOUND for i in ("cover_start", "admission_date")):
         return None
     credit, waiting = items["continuity_credit_months"], items["waiting_months"]
@@ -239,7 +268,6 @@ def _date_check(
         date.fromisoformat(items["admission_date"].value),
         int(waiting.value) if waiting.status is ItemStatus.FOUND else None,
         int(credit.value) if credit.status is ItemStatus.FOUND else 0,
-        rules[cap_rule].value,
         rules["moratorium_months"].value,
     )
 
@@ -261,6 +289,43 @@ def _transition_flag(primary: Outcome, others: list[Outcome]) -> str | None:
     return None
 
 
+def _check_items(checklist: tuple[ChecklistItem, ...], evidence: Evidence, reader: Reader) -> dict[str, ItemResult]:
+    results = {}
+    for item in checklist:
+        results[item.id] = _check_item(item, evidence, reader)
+        if item.id == "illness_treated" and results[item.id].status is ItemStatus.FOUND:
+            evidence.learn_illness(results[item.id].value, reader)
+    return results
+
+
+def _generate_checks(evidence: Evidence, reader: Reader) -> tuple[ChecklistItem, ...]:
+    cited = next(item for item in ANY_REASON_CHECKLIST if item.id == "cited_clause")
+    print("Generating checks from the clause", file=sys.stderr, flush=True)
+    answer = reader.answer(CONDITIONS_QUESTION, evidence.passages(cited)[0])
+    if answer.is_unclear or answer.is_not_found:
+        return ()
+    facts = [fact.strip() for fact in (answer.value or "").split("|") if fact.strip()]
+    return tuple(generated_item(number, fact) for number, fact in enumerate(facts[:MAX_GENERATED_CHECKS], start=1))
+
+
+def _review_any_reason(evidence: Evidence, reader: Reader, reason: RejectionReason, other_reason: str | None) -> Review:
+    by_id = _check_items(ANY_REASON_CHECKLIST, evidence, reader)
+    generated = _generate_checks(evidence, reader)
+    by_id |= _check_items(generated, evidence, reader)
+    outcome = limit_to_checked_reason(any_reason_outcome(by_id, [item.id for item in generated]), other_reason)
+    return Review(
+        outcome.verdict,
+        reason,
+        outcome.next_step,
+        list(by_id.values()),
+        None,
+        outcome.decided_by,
+        conditions=outcome.conditions,
+        other_reason=other_reason,
+        checks_generated=True,
+    )
+
+
 def review_claim(customer_file: CustomerFile, reader: Reader, embedder: Embedder | None = None) -> Review:
     documents = customer_file.documents()
     reason = _read_rejection_reason(documents, reader)
@@ -270,28 +335,20 @@ def review_claim(customer_file: CustomerFile, reader: Reader, embedder: Embedder
             None,
             "The Rejection Reason could not be identified. Read the rejection letter, or ask the insurer to state it.",
         )
-    checklist = CHECKLISTS.get(reason)
-    if checklist is None:
-        return Review(
-            None,
-            reason,
-            "This Rejection Reason is not covered by this tool. Review it manually.",
-            reason_not_covered=True,
-        )
-
+    other_reason = _read_other_reason(documents, reader)
     evidence = Evidence(customer_file, embedder)
-    results = []
-    for item in checklist:
-        results.append(_check_item(item, evidence, reader))
-        if item.id == "illness_treated" and results[-1].status is ItemStatus.FOUND:
-            evidence.learn_illness(results[-1].value, reader)
-    by_id = {result.id: result for result in results}
+    if reason is RejectionReason.OTHER:
+        return _review_any_reason(evidence, reader, reason, other_reason)
+
+    by_id = _check_items(CHECKLISTS[reason], evidence, reader)
     _flag_shared_quote(by_id)
 
-    decide, cap_rule = DECIDERS[reason]
+    decide = DECIDERS[reason]
     rule_sets = _rule_sets(by_id)
-    checks = [_date_check(by_id, rules, cap_rule) for rules in rule_sets]
-    outcomes = [decide(by_id, check, rules) for check, rules in zip(checks, rule_sets)]
+    checks = [_date_check(by_id, rules) for rules in rule_sets]
+    outcomes = [
+        limit_to_checked_reason(decide(by_id, check, rules), other_reason) for check, rules in zip(checks, rule_sets)
+    ]
     outcome = outcomes[-1]
     return Review(
         outcome.verdict,
@@ -299,7 +356,9 @@ def review_claim(customer_file: CustomerFile, reader: Reader, embedder: Embedder
         outcome.next_step,
         list(by_id.values()),
         checks[-1],
-        outcome.row,
+        outcome.decided_by,
+        conditions=outcome.conditions,
+        other_reason=other_reason,
         rule_versions=list(rule_sets[-1].values()),
         transition_flag=_transition_flag(outcome, outcomes[:-1]),
     )
