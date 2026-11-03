@@ -130,7 +130,7 @@ The Link-Following Tests check retrieval only, and the traps were written for th
 
 ## Where it fails
 
-- **It has not yet given a correct Verdict on a real award.** The Judgement Tests were not run, and the small demo on real award facts ended in Cannot Tell every time. There is no accuracy figure. Those demo runs came before the fixes used in the sample cases, and these cases have not been rerun since.
+- **Tested so far on made-up claims.** On 5 real ombudsman cases, an early version with weaker free models answered Cannot Tell every time, never wrong but never right. The Judgement Tests were not run, so there is no accuracy figure yet. Those demo runs came before the fixes used in the sample cases.
 - **Medical judgement can come back unclear.** In sample case 4 the tool gave Cannot Tell on a case a person would settle easily, because the model would not rule out a link between two illnesses.
 - **Weaker models fail.** A smaller Groq model paraphrased quotes, so the checks rejected them and Reviews ended in Cannot Tell. An untuned run of `gemini-3.5-flash-lite` got 1 of 4 tuning Verdicts right.
 - **The exact-quote check is strict.** It protects against invented evidence, but with weaker models it turns many answers into Cannot Tell. A rejected quote once led to a wrong "no earlier condition". That was fixed, so a rejected answer now gives Cannot Tell.
