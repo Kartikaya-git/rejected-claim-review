@@ -230,16 +230,17 @@ def test_a_letter_with_no_clause_number_still_finds_the_clause():
     from claim_review.models import CustomerFile
     from tests_support import FakeEmbedder, SpyReader
 
-    clauses = " ".join(f"{n}.1 Filler clause {n}. " + "General words about hospital cover. " * 30 for n in range(2, 12))
+    clauses = "\n".join(f"{n}.1 Filler clause {n}. " + "General words about hospital cover. " * 30 for n in range(2, 12))
     file = CustomerFile(
         rejection_letter="Your claim is rejected because the claim documents were not submitted within 30 days of discharge.",
-        policy_wording=clauses + " 12.1 Claim Procedure. You must submit the claim documents within 30 days of discharge.",
+        policy_wording=clauses + "\n12.1 Claim Procedure. You must submit the claim documents within 30 days of discharge.",
         policy_certificate="Cover start date: 15 January 2023.",
         hospital_summary="Diagnosis: fever. Documents sent on 5 July.",
     )
     answers = any_reason_answers()
     answers["rejection_reason"] = Answer("other", "not submitted within 30 days of discharge", "rejection_letter")
     answers["illness_aliases"] = Answer.not_found()
+    answers["cited_clause"] = Answer("12.1", "12.1 Claim Procedure", "policy_wording")
     reader = SpyReader(answers)
 
     review_claim(file, reader, FakeEmbedder())
