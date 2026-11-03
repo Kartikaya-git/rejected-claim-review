@@ -34,6 +34,14 @@ The Verdict comes from fixed rules in code, not from the LLM. The dates are calc
 
 **Everything here is synthetic.** The insurer, hospital, doctors and customers are fictional, and every page says so. Expected results were set before the run.
 
+How to read the table:
+
+| Column | Meaning |
+|---|---|
+| Expected | The right answer, decided when the case was written, before the tool ran on it |
+| Tool | What the tool actually said in its live run, saved in that folder's `review_output.txt` |
+| Match | **Yes:** the Verdict and the reason behind it both matched. **Verdict only:** the Verdict matched, but the tool reached it a different way. **No:** the Verdict was wrong |
+
 | Case | What happens | Expected | Tool | Match |
 |---|---|---|---|---|
 | [1](examples/sample_cases/case_1_waiting_period_with_credit) | Kidney stone surgery rejected under the 24 month wait. The certificate has a 12 month credit the letter ignores | Reason Not Supported | Reason Not Supported | Yes |
