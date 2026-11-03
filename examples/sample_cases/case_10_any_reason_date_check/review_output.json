@@ -21,7 +21,7 @@
       "label": "Clause relied on",
       "status": "Found",
       "required": false,
-      "value": "6.2 Reimbursement Claims",
+      "value": "6.2",
       "quote": "You must submit the claim form, discharge summary, bills, investigation reports and prescriptions within 30 days of discharge.",
       "source": "policy_wording",
       "note": null,
@@ -76,7 +76,7 @@
     },
     {
       "id": "generated_1",
-      "label": "Discharge occurred",
+      "label": "Discharge occurred on a specific date",
       "status": "Found",
       "required": false,
       "value": "yes",
@@ -85,69 +85,69 @@
       "note": null,
       "location": null,
       "search_trace": [
-        "Searched for Discharge occurred: clause 6.2, clause 3.3, clause 2.1, clause 2.6"
+        "Searched for Discharge occurred on a specific date: clause 6.2, clause 3.3, clause 2.2, clause 2.6"
       ],
-      "working": "Discharge date found in hospital_summary as 20 June 2026, confirming discharge occurred."
+      "working": "Discharge date is explicitly given as 20 June 2026 in hospital_summary."
     },
     {
       "id": "generated_2",
-      "label": "Claim documents were submitted later than 30 days after discharge",
+      "label": "Claim documents were submitted after that discharge date",
+      "status": "Found",
+      "required": false,
+      "value": "yes",
+      "quote": "the claim form, bills and reports to the insurer on 5 July 2026",
+      "source": "hospital_summary",
+      "note": null,
+      "location": null,
+      "search_trace": [
+        "Searched for Claim documents were submitted after that discharge date: clause 3.3, clause 6.2, clause 5.2, clause 6.3"
+      ],
+      "working": "Discharge 20 June 2026; submission 5 July 2026; submission date is after discharge date"
+    },
+    {
+      "id": "generated_3",
+      "label": "The time between discharge and submission exceeded 30 days",
+      "status": "Found",
+      "required": false,
+      "value": "no",
+      "quote": "Date of discharge: 20 June 2026 ... couriered the claim form, bills and reports to the insurer on 5 July 2026",
+      "source": "hospital_summary",
+      "note": null,
+      "location": null,
+      "search_trace": [
+        "Searched for The time between discharge and submission exceeded 30 days: clause 6.2, clause 4.3, clause 3.3, clause 5.6"
+      ],
+      "working": "Discharge 20 June 2026 to submission 5 July 2026 = 15 days, which does not exceed 30 days"
+    },
+    {
+      "id": "generated_4",
+      "label": "The claim was a reimbursement claim for hospitalisation",
       "status": "Not Found",
       "required": false,
       "value": null,
       "quote": null,
       "source": null,
-      "note": "Quote did not match the source: the hospital claims desk couriered the claim form, bills and reports to the insurer on 5 July 2026",
+      "note": null,
       "location": null,
       "search_trace": [
-        "Searched for Claim documents were submitted later than 30 days after discharge: clause 6.2, clause 3.3, clause 4.3, clause 6.3"
+        "Searched for The claim was a reimbursement claim for hospitalisation: clause 3.3, clause 3.2, clause 6.2, clause 2.8"
       ],
       "working": null
     },
     {
-      "id": "generated_3",
-      "label": "Required documents were not all submitted within 30 days",
-      "status": "Found",
+      "id": "generated_5",
+      "label": "All required documents (claim form, discharge summary, bills, investigation reports, prescriptions) were submitted",
+      "status": "Unclear",
       "required": false,
-      "value": "no",
-      "quote": "couriered the claim form, bills and reports to the insurer on 5 July 2026",
-      "source": "hospital_summary",
+      "value": null,
+      "quote": null,
+      "source": null,
       "note": null,
       "location": null,
       "search_trace": [
-        "Searched for Required documents were not all submitted within 30 days: clause 4.3, clause 6.2, clause 5.6, clause 6.3"
+        "Searched for All required documents (claim form, discharge summary, bills, investigation reports, prescriptions) were submitted: clause 6.2, clause 3.3, clause 4.4, clause 2.17"
       ],
-      "working": "Discharge 20 June 2026 to submission 5 July 2026 = 15 days, within 30 days required"
-    },
-    {
-      "id": "generated_4",
-      "label": "Clause applies to reimbursement claims",
-      "status": "Found",
-      "required": false,
-      "value": "yes",
-      "quote": "You must submit the claim form, discharge summary, bills, investigation reports and prescriptions within 30 days of discharge.",
-      "source": "policy_wording",
-      "note": null,
-      "location": "clause 6.2, page 5",
-      "search_trace": [
-        "Searched for Clause applies to reimbursement claims: clause 6.2, clause 6.3, clause 4.3, clause 5.2"
-      ],
-      "working": "Clause 6.2 states requirements for reimbursement claims, confirming it applies."
-    },
-    {
-      "id": "generated_5",
-      "label": "This is a reimbursement claim",
-      "status": "Found",
-      "required": false,
-      "value": "yes",
-      "quote": "6.2 Reimbursement Claims. You must submit the claim form, discharge summary, bills, investigation reports and prescriptions within 30 days of discharge.",
-      "source": "policy_wording",
-      "note": null,
-      "location": "clause 6.2, page 5",
-      "search_trace": [
-        "Searched for This is a reimbursement claim: clause 6.2, clause 1, clause 4, clause 3.3"
-      ],
-      "working": "Clause 6.2 explicitly labels the claim type as 'Reimbursement Claims', confirming it is a reimbursement claim."
+      "working": null
     }
   ],
   "date_check": null,
@@ -171,42 +171,42 @@
     },
     {
       "id": "generated_1",
-      "label": "Discharge occurred",
+      "label": "Discharge occurred on a specific date",
       "truth": "True",
-      "why": "Discharge occurred",
+      "why": "Discharge occurred on a specific date",
       "next_step": "",
       "evidence": "generated_1"
     },
     {
       "id": "generated_2",
-      "label": "Claim documents were submitted later than 30 days after discharge",
-      "truth": "Unknown",
-      "why": "Unsettled: Claim documents were submitted later than 30 days after discharge",
-      "next_step": "Check or obtain this evidence before deciding: Claim documents were submitted later than 30 days after discharge.",
+      "label": "Claim documents were submitted after that discharge date",
+      "truth": "True",
+      "why": "Claim documents were submitted after that discharge date",
+      "next_step": "",
       "evidence": "generated_2"
     },
     {
       "id": "generated_3",
-      "label": "Required documents were not all submitted within 30 days",
+      "label": "The time between discharge and submission exceeded 30 days",
       "truth": "False",
-      "why": "The documents show this does not hold: Required documents were not all submitted within 30 days Working: Discharge 20 June 2026 to submission 5 July 2026 = 15 days, within 30 days required",
+      "why": "The documents show this does not hold: The time between discharge and submission exceeded 30 days Working: Discharge 20 June 2026 to submission 5 July 2026 = 15 days, which does not exceed 30 days",
       "next_step": "The documents contradict what the rejection needs. Raise this with the insurer, citing the quote.",
       "evidence": "generated_3"
     },
     {
       "id": "generated_4",
-      "label": "Clause applies to reimbursement claims",
-      "truth": "True",
-      "why": "Clause applies to reimbursement claims",
-      "next_step": "",
+      "label": "The claim was a reimbursement claim for hospitalisation",
+      "truth": "Unknown",
+      "why": "Unsettled: The claim was a reimbursement claim for hospitalisation",
+      "next_step": "Check or obtain this evidence before deciding: The claim was a reimbursement claim for hospitalisation.",
       "evidence": "generated_4"
     },
     {
       "id": "generated_5",
-      "label": "This is a reimbursement claim",
-      "truth": "True",
-      "why": "This is a reimbursement claim",
-      "next_step": "",
+      "label": "All required documents (claim form, discharge summary, bills, investigation reports, prescriptions) were submitted",
+      "truth": "Unknown",
+      "why": "Unsettled: All required documents (claim form, discharge summary, bills, investigation reports, prescriptions) were submitted",
+      "next_step": "Check or obtain this evidence before deciding: All required documents (claim form, discharge summary, bills, investigation reports, prescriptions) were submitted.",
       "evidence": "generated_5"
     }
   ],

@@ -1,7 +1,7 @@
 {
   "verdict": "Cannot Tell",
   "rejection_reason": "other",
-  "next_step": "These checks were generated for this claim and are not tested. Review the rejection yourself.",
+  "next_step": "Check or obtain this evidence before deciding: claim was for hospitalisation reimbursement. Check or obtain this evidence before deciding: treatment occurred at City Care Hospital, Pune.",
   "items": [
     {
       "id": "illness_treated",
@@ -13,21 +13,23 @@
       "source": null,
       "note": null,
       "location": null,
-      "search_trace": []
+      "search_trace": [],
+      "working": null
     },
     {
       "id": "cited_clause",
       "label": "Clause relied on",
       "status": "Found",
       "required": false,
-      "value": "4.7 Cosmetic or Plastic Surgery",
+      "value": "4.7 Cosmetic or Plastic Surgery (Code-Excl08)",
       "quote": "4.7 Cosmetic or Plastic Surgery (Code-Excl08). Expenses for cosmetic or plastic surgery are excluded unless required for reconstruction following an Accident, burns or cancer.",
       "source": "policy_wording",
       "note": null,
       "location": "clause 4.7, page 4",
       "search_trace": [
-        "Searched for Clause relied on: clause 4.7, clause 6.3, clause 4.2, clause 4.1"
-      ]
+        "Searched for Clause relied on: clause 4.7, clause 4, clause 5.2, clause 6.3"
+      ],
+      "working": null
     },
     {
       "id": "fraud_alleged",
@@ -39,7 +41,8 @@
       "source": null,
       "note": null,
       "location": null,
-      "search_trace": []
+      "search_trace": [],
+      "working": null
     },
     {
       "id": "waiver",
@@ -52,8 +55,9 @@
       "note": null,
       "location": null,
       "search_trace": [
-        "Searched for Waiver or change to the clause: clause 4.7, clause 5.5, clause 2.16, clause 5.2"
-      ]
+        "Searched for Waiver or change to the clause: clause 4.7, clause 4, clause 5.2, clause 6.3"
+      ],
+      "working": null
     },
     {
       "id": "clause_exception",
@@ -66,12 +70,13 @@
       "note": null,
       "location": null,
       "search_trace": [
-        "Searched for Exception in the clause: clause 4.7, clause 4.2, clause 4.3, clause 4"
-      ]
+        "Searched for Exception in the clause: clause 4.7, clause 4, clause 5.2, clause 6.3"
+      ],
+      "working": null
     },
     {
       "id": "generated_1",
-      "label": "Claim involves cosmetic or plastic surgery",
+      "label": "claim involved cosmetic or plastic surgery",
       "status": "Found",
       "required": false,
       "value": "yes",
@@ -80,68 +85,73 @@
       "note": null,
       "location": null,
       "search_trace": [
-        "Searched for Claim involves cosmetic or plastic surgery: clause 4.7, clause 4, clause 6.2, clause 6.3"
-      ]
+        "Searched for claim involved cosmetic or plastic surgery: clause 4.7, clause 4, clause 6.2, clause 6.3"
+      ],
+      "working": "Hospital summary states the diagnosis is cosmetic rhinoplasty, confirming claim involved cosmetic surgery."
     },
     {
       "id": "generated_2",
-      "label": "Claim is not for reconstruction after an Accident, burn or cancer",
+      "label": "surgery was not required for reconstruction after accident, burns or cancer",
       "status": "Found",
       "required": false,
       "value": "yes",
-      "quote": "Final diagnosis: Rhinoplasty for cosmetic reasons",
-      "source": "hospital_summary",
+      "quote": "Expenses for cosmetic or plastic surgery are excluded unless required for reconstruction following an Accident, burns or cancer.",
+      "source": "policy_wording",
       "note": null,
-      "location": null,
+      "location": "clause 4.7, page 4",
       "search_trace": [
-        "Searched for Claim is not for reconstruction after an Accident, burn or cancer: clause 4.7, clause 4, clause 4.2, clause 5.2"
-      ]
+        "Searched for surgery was not required for reconstruction after accident, burns or cancer: clause 4.7, clause 4.2, clause 4, clause 2.15"
+      ],
+      "working": "Policy wording excludes cosmetic surgery unless needed for reconstruction after accident, burns or cancer; hospital summary shows surgery was elective cosmetic rhinoplasty, not reconstruction."
     },
     {
       "id": "generated_3",
-      "label": "Claim expenses are for surgery classified as cosmetic",
-      "status": "Found",
+      "label": "claim was for hospitalisation reimbursement",
+      "status": "Unclear",
       "required": false,
-      "value": "yes",
-      "quote": "Final diagnosis: Rhinoplasty for cosmetic reasons",
-      "source": "hospital_summary",
+      "value": null,
+      "quote": null,
+      "source": null,
       "note": null,
       "location": null,
       "search_trace": [
-        "Searched for Claim expenses are for surgery classified as cosmetic: clause 4.7, clause 3.2, clause 4.6, clause 3.3"
-      ]
+        "Searched for claim was for hospitalisation reimbursement: clause 4.7, clause 3.3, clause 3.2, clause 6.2"
+      ],
+      "working": null
     },
     {
       "id": "generated_4",
-      "label": "The surgery is not medically required for reconstruction",
-      "status": "Found",
+      "label": "treatment occurred at City Care Hospital, Pune",
+      "status": "Not Found",
       "required": false,
-      "value": "yes",
-      "quote": "Final diagnosis: Rhinoplasty for cosmetic reasons",
-      "source": "hospital_summary",
-      "note": null,
+      "value": null,
+      "quote": null,
+      "source": null,
+      "note": "Quote did not match the source: Patient: Rahul Bose, 29 years, male\nDate of admission: 18 July 2026\nDate of discharge: 19 July 2026\nFinal diagnosis: Rhi",
       "location": null,
       "search_trace": [
-        "Searched for The surgery is not medically required for reconstruction: clause 4.7, clause 2.10, clause 2.5, clause 2.15"
-      ]
+        "Searched for treatment occurred at City Care Hospital, Pune: clause 4.7, clause 2.8, clause 2.5, clause 2.7"
+      ],
+      "working": null
     },
     {
       "id": "generated_5",
-      "label": "No accident, burn or cancer related to the surgery",
+      "label": "dates of treatment were 18 July 2026 to 19 July 2026",
       "status": "Found",
       "required": false,
       "value": "yes",
-      "quote": "Past history: No known illness. No injury. No burns.",
+      "quote": "Date of admission: 18 July 2026\nDate of discharge: 19 July 2026",
       "source": "hospital_summary",
       "note": null,
       "location": null,
       "search_trace": [
-        "Searched for No accident, burn or cancer related to the surgery: clause 4.7, clause 4.2, clause 2.5, clause 5.2"
-      ]
+        "Searched for dates of treatment were 18 July 2026 to 19 July 2026: clause 4.7, clause 4.1, clause 4.3, clause 4.2"
+      ],
+      "working": "Admission 2026-07-18, discharge 2026-07-19 => matches the asked dates"
     }
   ],
   "date_check": null,
-  "decided_by": "no_problem_found",
+  "decided_by": "unknown_conditions",
   "conditions": [
     {
       "id": "no_waiver",
@@ -161,41 +171,41 @@
     },
     {
       "id": "generated_1",
-      "label": "Claim involves cosmetic or plastic surgery",
+      "label": "claim involved cosmetic or plastic surgery",
       "truth": "True",
-      "why": "Claim involves cosmetic or plastic surgery",
+      "why": "claim involved cosmetic or plastic surgery",
       "next_step": "",
       "evidence": "generated_1"
     },
     {
       "id": "generated_2",
-      "label": "Claim is not for reconstruction after an Accident, burn or cancer",
+      "label": "surgery was not required for reconstruction after accident, burns or cancer",
       "truth": "True",
-      "why": "Claim is not for reconstruction after an Accident, burn or cancer",
+      "why": "surgery was not required for reconstruction after accident, burns or cancer",
       "next_step": "",
       "evidence": "generated_2"
     },
     {
       "id": "generated_3",
-      "label": "Claim expenses are for surgery classified as cosmetic",
-      "truth": "True",
-      "why": "Claim expenses are for surgery classified as cosmetic",
-      "next_step": "",
+      "label": "claim was for hospitalisation reimbursement",
+      "truth": "Unknown",
+      "why": "Unsettled: claim was for hospitalisation reimbursement",
+      "next_step": "Check or obtain this evidence before deciding: claim was for hospitalisation reimbursement.",
       "evidence": "generated_3"
     },
     {
       "id": "generated_4",
-      "label": "The surgery is not medically required for reconstruction",
-      "truth": "True",
-      "why": "The surgery is not medically required for reconstruction",
-      "next_step": "",
+      "label": "treatment occurred at City Care Hospital, Pune",
+      "truth": "Unknown",
+      "why": "Unsettled: treatment occurred at City Care Hospital, Pune",
+      "next_step": "Check or obtain this evidence before deciding: treatment occurred at City Care Hospital, Pune.",
       "evidence": "generated_4"
     },
     {
       "id": "generated_5",
-      "label": "No accident, burn or cancer related to the surgery",
+      "label": "dates of treatment were 18 July 2026 to 19 July 2026",
       "truth": "True",
-      "why": "No accident, burn or cancer related to the surgery",
+      "why": "dates of treatment were 18 July 2026 to 19 July 2026",
       "next_step": "",
       "evidence": "generated_5"
     }
