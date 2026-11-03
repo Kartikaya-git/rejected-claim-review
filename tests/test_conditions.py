@@ -246,3 +246,16 @@ def test_a_letter_with_no_clause_number_still_finds_the_clause():
     review_claim(file, reader, FakeEmbedder())
 
     assert any("12.1 Claim Procedure" in p.text for p in reader.passages["rejection_conditions"])
+
+
+def test_a_waiting_period_review_lists_no_unused_rules(customer_file, answers):
+    review = review_claim(customer_file, RecordedReader(answers))
+
+    assert review.rule_versions == []
+
+
+def test_rules_have_plain_names():
+    from claim_review.rules import RULE_NAMES, RULE_VERSIONS
+
+    assert {rule.id for rule in RULE_VERSIONS} <= set(RULE_NAMES)
+    assert RULE_NAMES["moratorium_months"] == "Moratorium"
