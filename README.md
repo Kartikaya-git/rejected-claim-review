@@ -1,4 +1,4 @@
-# Rejected Health Claim Review
+# AI-Assisted Review of Rejected Health Insurance Claims
 
 **Given a rejected Indian health insurance claim, this tool says whether the insurer's stated reason holds up, and which clause and evidence that rests on.**
 
