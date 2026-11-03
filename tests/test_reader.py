@@ -176,3 +176,27 @@ def test_live_reader_runs_through_the_pipeline_with_a_fake_transport(customer_fi
     review = review_claim(customer_file, LlmReader(PROVIDERS["groq"], "key", transport=transport))
 
     assert review.verdict is Verdict.REASON_SUPPORTED
+
+
+def _system_prompt_for(may_calculate):
+    from claim_review.models import AnswerType
+    from claim_review.reader import ReadingQuestion
+
+    seen = {}
+
+    def transport(payload):
+        seen["system"] = payload["messages"][0]["content"]
+        return {"choices": [{"message": {"content": '{"status": "found", "value": "yes", "quote": "q", "source": "s", "working": "10 - 2 = 8"}'}}]}
+
+    reader = LlmReader(PROVIDERS["groq"], "key", transport=transport)
+    answer = reader.answer(ReadingQuestion("q", "Is it?", AnswerType.YES_NO, may_calculate=may_calculate), [])
+    return seen["system"], answer
+
+
+def test_only_generated_checks_may_calculate():
+    assert "Never calculate" in _system_prompt_for(False)[0]
+    assert "Never calculate" not in _system_prompt_for(True)[0]
+
+
+def test_the_llm_working_is_kept():
+    assert _system_prompt_for(True)[1].working == "10 - 2 = 8"

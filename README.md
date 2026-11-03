@@ -30,7 +30,7 @@ The Verdict comes from fixed rules in code, not from the LLM. The dates are calc
 
 ## Sample cases to review
 
-[examples/sample_cases](examples/sample_cases) has nine complete claim files, with no API key needed to read them. Each folder holds the PDFs a Claims Advisor would have, plus the tool's saved Review in `review_output.txt`. All nine share one [5-page policy wording](examples/sample_cases/Sahyog_Family_Health_Plan_policy_wording.pdf).
+[examples/sample_cases](examples/sample_cases) has ten complete claim files, with no API key needed to read them. Each folder holds the PDFs a Claims Advisor would have, plus the tool's saved Review in `review_output.txt`. All ten share one [5-page policy wording](examples/sample_cases/Sahyog_Family_Health_Plan_policy_wording.pdf).
 
 **Everything here is synthetic.** The insurer, hospital, doctors and customers are fictional, and every page says so. Expected results were set before the run.
 
@@ -45,8 +45,9 @@ The Verdict comes from fixed rules in code, not from the LLM. The dates are calc
 | [7](examples/sample_cases/case_7_second_reason) | Waiting Period fails on credit, but the letter also says late intimation | Cannot Tell | Cannot Tell | Yes |
 | [8](examples/sample_cases/case_8_any_reason_exception) | No fixed checklist. Plastic surgery rejected, but it follows burns | Reason Not Supported | Reason Not Supported | Yes |
 | [9](examples/sample_cases/case_9_any_reason_no_problem) | No fixed checklist. Cosmetic surgery, and the rejection looks right | Cannot Tell, no problem found | Cannot Tell, no problem found | Yes |
+| [10](examples/sample_cases/case_10_any_reason_date_check) | No fixed checklist. Rejected as late, but submitted 15 days after discharge. The LLM does the date arithmetic | Reason Not Supported | Reason Not Supported | Yes |
 
-**Result: 8 of 9, one live run each. Cases 1 to 6 ran on `qwen/qwen3.8-27b`, and cases 7 to 9 on `openai/gpt-oss-120b`, because the free limit ran out.** Generated checks have run on only two cases, on one clause. In case 4 the tool found all the evidence, but the model answered "unclear" on whether appendicitis is linked to diabetes, so it refused rather than guessed. An earlier run of case 1 exposed two bugs, which were fixed before this run, so these five are not an unseen test, and I wrote both the cases and their expected results.
+**Result: 9 of 10, one live run each. Cases 1 to 6 ran on `qwen/qwen3.8-27b`, and cases 7 to 10 on `openai/gpt-oss-120b`, because the free limit ran out.** Generated checks have run on only three cases, on two clauses. In case 4 the tool found all the evidence, but the model answered "unclear" on whether appendicitis is linked to diabetes, so it refused rather than guessed. An earlier run of case 1 exposed two bugs, which were fixed before this run, so these five are not an unseen test, and I wrote both the cases and their expected results.
 
 To run them yourself with your own free key:
 
@@ -65,7 +66,7 @@ This is a **modified multi-hop RAG pipeline**. As in RAG, the LLM answers from r
 3. The illness treated, plus its other names, refines later searches. A required item that is not found gets one retry, with a stop check.
 4. The LLM answers narrow reading questions with quotes. Code reads dates and month counts from those quotes, and any quote not found in its source is rejected.
 5. Code works out fixed **Conditions** as True, False or Unknown. Any False gives Reason Not Supported, all True gives Reason Supported, and anything else gives Cannot Tell, so the LLM never decides the Verdict. One open Condition asks whether the clause has an exception that applies, and a letter with a second, unchecked reason cannot end in Reason Not Supported.
-   Any other rejection reason gets checks generated from the cited clause. They can raise a problem, but they can never say Reason Supported, because they are not tested.
+   Any other rejection reason gets checks generated from the cited clause. They can raise a problem, but they can never say Reason Supported, because they are not tested. In these checks the LLM may calculate dates, and its working is shown, so those results are not repeatable.
 6. The Claims Advisor accepts or corrects the Review.
 
 The design is in [SPEC.md](SPEC.md), the vocabulary in [CONTEXT.md](CONTEXT.md), the decisions in [docs/adr](docs/adr), and the diagrams in [docs/DIAGRAM.drawio](docs/DIAGRAM.drawio).
@@ -112,7 +113,7 @@ Policy PDFs are not in this repo. Download a public policy wording and put its p
 | Live Reviews on real policies | Real wordings, synthetic letter and records | Niva Bupa and HDFC reached the expected Verdict. Care and New India ended in Cannot Tell on their last stronger-model run |
 | Clause retrieval, 30 checks on 6 policies | Real wordings | Hybrid found all 30. Single methods scored 28 on a rough pattern check that wrongly marked one correct clause as a miss |
 | 6 Link-Following Tests | Real wordings, synthetic traps | Our evidence contained what was needed in 6 of 6, plain chunk retrieval in 2 of 6 |
-| 9 sample claim files, complete PDFs | Synthetic | 8 of 9 matched. See Sample cases above |
+| 10 sample claim files, complete PDFs | Synthetic | 9 of 10 matched. See Sample cases above |
 | 4 demo Reviews on real award facts, small fallback model | Real 2015 awards, names removed | All 4 ended in Cannot Tell. None was wrong, but none gave an answer, because reworded quotes failed the exact-match check |
 | 1 demo Review, `gemini-3.6-flash` | Real 2015 award | Cannot Tell. The run then hit that model's limit of 20 requests a day |
 | 16 Judgement Tests from real ombudsman awards | Real 2015 awards, names removed | **Not run as a test.** Cases and expected answers are saved in [evaluation](evaluation), and the 11 frozen cases remain unseen |

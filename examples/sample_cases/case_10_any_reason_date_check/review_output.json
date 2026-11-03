@@ -1,0 +1,217 @@
+{
+  "verdict": "Reason Not Supported",
+  "rejection_reason": "other",
+  "next_step": "The documents contradict what the rejection needs. Raise this with the insurer, citing the quote.",
+  "items": [
+    {
+      "id": "illness_treated",
+      "label": "Illness treated",
+      "status": "Found",
+      "required": true,
+      "value": "Acute gastroenteritis with dehydration",
+      "quote": "Final diagnosis: Acute gastroenteritis with dehydration",
+      "source": "hospital_summary",
+      "note": null,
+      "location": null,
+      "search_trace": [],
+      "working": null
+    },
+    {
+      "id": "cited_clause",
+      "label": "Clause relied on",
+      "status": "Found",
+      "required": false,
+      "value": "6.2 Reimbursement Claims",
+      "quote": "You must submit the claim form, discharge summary, bills, investigation reports and prescriptions within 30 days of discharge.",
+      "source": "policy_wording",
+      "note": null,
+      "location": "clause 6.2, page 5",
+      "search_trace": [
+        "Searched for Clause relied on with Acute gastroenteritis with dehydration: clause 6.2, clause 4.3, clause 6.3, clause 3.3"
+      ],
+      "working": null
+    },
+    {
+      "id": "fraud_alleged",
+      "label": "Fraud alleged",
+      "status": "Not Found",
+      "required": false,
+      "value": null,
+      "quote": null,
+      "source": null,
+      "note": null,
+      "location": null,
+      "search_trace": [],
+      "working": null
+    },
+    {
+      "id": "waiver",
+      "label": "Waiver or change to the clause",
+      "status": "Not Found",
+      "required": false,
+      "value": null,
+      "quote": null,
+      "source": null,
+      "note": null,
+      "location": null,
+      "search_trace": [
+        "Searched for Waiver or change to the clause: clause 6.2, clause 6.3, clause 4.3, clause 3.3"
+      ],
+      "working": null
+    },
+    {
+      "id": "clause_exception",
+      "label": "Exception in the clause",
+      "status": "Not Found",
+      "required": false,
+      "value": null,
+      "quote": null,
+      "source": null,
+      "note": null,
+      "location": null,
+      "search_trace": [
+        "Searched for Exception in the clause with Acute gastroenteritis with dehydration: clause 6.2, clause 4.3, clause 6.3, clause 3.3"
+      ],
+      "working": null
+    },
+    {
+      "id": "generated_1",
+      "label": "Discharge occurred",
+      "status": "Found",
+      "required": false,
+      "value": "yes",
+      "quote": "Date of discharge: 20 June 2026",
+      "source": "hospital_summary",
+      "note": null,
+      "location": null,
+      "search_trace": [
+        "Searched for Discharge occurred: clause 6.2, clause 3.3, clause 2.1, clause 2.6"
+      ],
+      "working": "Discharge date found in hospital_summary as 20 June 2026, confirming discharge occurred."
+    },
+    {
+      "id": "generated_2",
+      "label": "Claim documents were submitted later than 30 days after discharge",
+      "status": "Not Found",
+      "required": false,
+      "value": null,
+      "quote": null,
+      "source": null,
+      "note": "Quote did not match the source: the hospital claims desk couriered the claim form, bills and reports to the insurer on 5 July 2026",
+      "location": null,
+      "search_trace": [
+        "Searched for Claim documents were submitted later than 30 days after discharge: clause 6.2, clause 3.3, clause 4.3, clause 6.3"
+      ],
+      "working": null
+    },
+    {
+      "id": "generated_3",
+      "label": "Required documents were not all submitted within 30 days",
+      "status": "Found",
+      "required": false,
+      "value": "no",
+      "quote": "couriered the claim form, bills and reports to the insurer on 5 July 2026",
+      "source": "hospital_summary",
+      "note": null,
+      "location": null,
+      "search_trace": [
+        "Searched for Required documents were not all submitted within 30 days: clause 4.3, clause 6.2, clause 5.6, clause 6.3"
+      ],
+      "working": "Discharge 20 June 2026 to submission 5 July 2026 = 15 days, within 30 days required"
+    },
+    {
+      "id": "generated_4",
+      "label": "Clause applies to reimbursement claims",
+      "status": "Found",
+      "required": false,
+      "value": "yes",
+      "quote": "You must submit the claim form, discharge summary, bills, investigation reports and prescriptions within 30 days of discharge.",
+      "source": "policy_wording",
+      "note": null,
+      "location": "clause 6.2, page 5",
+      "search_trace": [
+        "Searched for Clause applies to reimbursement claims: clause 6.2, clause 6.3, clause 4.3, clause 5.2"
+      ],
+      "working": "Clause 6.2 states requirements for reimbursement claims, confirming it applies."
+    },
+    {
+      "id": "generated_5",
+      "label": "This is a reimbursement claim",
+      "status": "Found",
+      "required": false,
+      "value": "yes",
+      "quote": "6.2 Reimbursement Claims. You must submit the claim form, discharge summary, bills, investigation reports and prescriptions within 30 days of discharge.",
+      "source": "policy_wording",
+      "note": null,
+      "location": "clause 6.2, page 5",
+      "search_trace": [
+        "Searched for This is a reimbursement claim: clause 6.2, clause 1, clause 4, clause 3.3"
+      ],
+      "working": "Clause 6.2 explicitly labels the claim type as 'Reimbursement Claims', confirming it is a reimbursement claim."
+    }
+  ],
+  "date_check": null,
+  "decided_by": "generated_3",
+  "conditions": [
+    {
+      "id": "no_waiver",
+      "label": "No waiver applies",
+      "truth": "True",
+      "why": "No waiver applies",
+      "next_step": "",
+      "evidence": null
+    },
+    {
+      "id": "no_exception",
+      "label": "No exception in the clause applies",
+      "truth": "True",
+      "why": "No exception in the clause applies",
+      "next_step": "",
+      "evidence": null
+    },
+    {
+      "id": "generated_1",
+      "label": "Discharge occurred",
+      "truth": "True",
+      "why": "Discharge occurred",
+      "next_step": "",
+      "evidence": "generated_1"
+    },
+    {
+      "id": "generated_2",
+      "label": "Claim documents were submitted later than 30 days after discharge",
+      "truth": "Unknown",
+      "why": "Unsettled: Claim documents were submitted later than 30 days after discharge",
+      "next_step": "Check or obtain this evidence before deciding: Claim documents were submitted later than 30 days after discharge.",
+      "evidence": "generated_2"
+    },
+    {
+      "id": "generated_3",
+      "label": "Required documents were not all submitted within 30 days",
+      "truth": "False",
+      "why": "The documents show this does not hold: Required documents were not all submitted within 30 days Working: Discharge 20 June 2026 to submission 5 July 2026 = 15 days, within 30 days required",
+      "next_step": "The documents contradict what the rejection needs. Raise this with the insurer, citing the quote.",
+      "evidence": "generated_3"
+    },
+    {
+      "id": "generated_4",
+      "label": "Clause applies to reimbursement claims",
+      "truth": "True",
+      "why": "Clause applies to reimbursement claims",
+      "next_step": "",
+      "evidence": "generated_4"
+    },
+    {
+      "id": "generated_5",
+      "label": "This is a reimbursement claim",
+      "truth": "True",
+      "why": "This is a reimbursement claim",
+      "next_step": "",
+      "evidence": "generated_5"
+    }
+  ],
+  "other_reason": null,
+  "checks_generated": true,
+  "rule_versions": [],
+  "transition_flag": null
+}

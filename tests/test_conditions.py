@@ -214,3 +214,34 @@ def test_generated_checks_are_capped():
     review = review_claim(any_reason_file(), RecordedReader(answers))
 
     assert len(review.conditions) == 7
+
+
+def test_a_failed_generated_check_shows_the_llm_working():
+    answers = any_reason_answers()
+    answers["generated_2"] = Answer("no", "Patient was unconscious", "hospital_summary", working="9 May minus 1 May is 8 days")
+
+    review = review_claim(any_reason_file(), RecordedReader(answers))
+
+    assert "9 May minus 1 May is 8 days" in next(c for c in review.conditions if c.id == "generated_2").why
+    assert next(i for i in review.items if i.id == "generated_2").working == "9 May minus 1 May is 8 days"
+
+
+def test_a_letter_with_no_clause_number_still_finds_the_clause():
+    from claim_review.models import CustomerFile
+    from tests_support import FakeEmbedder, SpyReader
+
+    clauses = " ".join(f"{n}.1 Filler clause {n}. " + "General words about hospital cover. " * 30 for n in range(2, 12))
+    file = CustomerFile(
+        rejection_letter="Your claim is rejected because the claim documents were not submitted within 30 days of discharge.",
+        policy_wording=clauses + " 12.1 Claim Procedure. You must submit the claim documents within 30 days of discharge.",
+        policy_certificate="Cover start date: 15 January 2023.",
+        hospital_summary="Diagnosis: fever. Documents sent on 5 July.",
+    )
+    answers = any_reason_answers()
+    answers["rejection_reason"] = Answer("other", "not submitted within 30 days of discharge", "rejection_letter")
+    answers["illness_aliases"] = Answer.not_found()
+    reader = SpyReader(answers)
+
+    review_claim(file, reader, FakeEmbedder())
+
+    assert any("12.1 Claim Procedure" in p.text for p in reader.passages["rejection_conditions"])

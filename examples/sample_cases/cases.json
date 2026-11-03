@@ -52,5 +52,11 @@
     "scenario": "A reason with no fixed checklist, where the rejection looks right. The generated checks may find no problem, but the tool must not say Reason Supported.",
     "expected_verdict": "Cannot Tell",
     "expected_decided_by": "no_problem_found"
+  },
+  {
+    "case": "case_10_any_reason_date_check",
+    "scenario": "A reason with no fixed checklist that needs date arithmetic. The claim is rejected as late, but the records show it went in 15 days after discharge, inside the 30 day limit. The LLM does the calculation.",
+    "expected_verdict": "Reason Not Supported",
+    "expected_decided_by": "any generated check"
   }
 ]

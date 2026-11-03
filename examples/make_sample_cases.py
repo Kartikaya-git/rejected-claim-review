@@ -241,6 +241,16 @@ CASES = {
                               "No known illness. No injury. No burns.", "Elective rhinoplasty done at the patient's request to change the shape of the nose. Recovery uneventful."),
         "application": application("Rahul Bose", ["Have you been diagnosed with or treated for any illness in the last 4 years? No."]),
     },
+    "case_10_any_reason_date_check": {
+        "scenario": "A reason with no fixed checklist that needs date arithmetic. The claim is rejected as late, but the records show it went in 15 days after discharge, inside the 30 day limit. The LLM does the calculation.",
+        "expected": ("Reason Not Supported", "any generated check"),
+        "certificate": certificate("SH/2025/104118", "Isha Menon", "15 January 2025", "14 January 2027", []),
+        "letter": letter("CLM-2026-58644", "SH/2025/104118", "Isha Menon", "from 16 June 2026 to 20 June 2026", [
+            "Your claim is rejected because the claim documents were not submitted within 30 days of discharge, as the policy requires."]),
+        "hospital": discharge("Isha Menon", "44 years, female", "16 June 2026", "20 June 2026", "Acute gastroenteritis with dehydration",
+                              "No known chronic illness.", "Treated with intravenous fluids and antibiotics. Recovery uneventful. The hospital claims desk couriered the claim form, bills and reports to the insurer on 5 July 2026, courier receipt number 884120."),
+        "application": application("Isha Menon", ["Have you been diagnosed with or treated for any illness in the last 4 years? No."]),
+    },
 }
 
 

@@ -1,6 +1,6 @@
 # The LLM answers Reading Questions and fixed Conditions decide the Verdict
 
-The LLM never states a Verdict or does date arithmetic. It answers narrow Reading Questions with quotes, and code turns those answers and exact date checks into Conditions that are True, False or Unknown. Any False gives Reason Not Supported, all True gives Reason Supported, and anything else gives Cannot Tell. This makes every Verdict traceable to a named Condition and repeatable from the same answers, and it shows whether a failure came from retrieval, reading or the Conditions.
+The LLM never states a Verdict, and it does no date arithmetic in fixed checks. It answers narrow Reading Questions with quotes, and code turns those answers and exact date checks into Conditions that are True, False or Unknown. Any False gives Reason Not Supported, all True gives Reason Supported, and anything else gives Cannot Tell. This makes every Verdict traceable to a named Condition and repeatable from the same answers, and it shows whether a failure came from retrieval, reading or the Conditions.
 
 ## Considered Options
 
@@ -18,6 +18,8 @@ Rejection reasons and clause exceptions cannot all be listed. Fixed Conditions a
 ## Why Generated Checks can never say Reason Supported
 
 Rejection reasons cannot all be listed, so a reason with no fixed checklist gets Generated Checks read from the cited clause. Here the LLM chooses what to check, and a missed check leaves no trace. So a Generated Check may raise a problem, proven by a quote, but all of them passing gives only Cannot Tell with no problem found. Fixed checklists are the tested upgrade for common reasons.
+
+The LLM may calculate inside Generated Checks, and its working is kept on the Review. Code has no arithmetic set up for an unlisted reason, so banning calculation there would turn simple date questions into Cannot Tell. This gives up repeatability for those results, and only for those.
 
 ## Consequences
 
