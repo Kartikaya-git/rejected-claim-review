@@ -2,6 +2,8 @@
 
 **Given a rejected Indian health insurance claim, this tool says whether the insurer's stated reason holds up, and which clause and evidence that rests on.**
 
+**Try it:** [rejected-claim-review.streamlit.app](https://rejected-claim-review.streamlit.app/). Upload the PDFs of any case in [examples/sample_cases](examples/sample_cases), paste a free API key from [console.groq.com](https://console.groq.com), and click **Run Review**. If the app has been idle, it may take a minute to wake up.
+
 A Claims Advisor gives it the rejection letter, policy, certificate, hospital record and application form. It returns one of three Verdicts: **Reason Supported**, **Reason Not Supported** or **Cannot Tell**. The tool prepares evidence, and the advisor decides.
 
 **Jurisdiction:** India. **Rejection reasons covered:** Pre-Existing Disease and Waiting Period only. **Status:** prototype, built for the Tresata take-home, using public and synthetic data only.
