@@ -152,7 +152,8 @@ def _parse(content: str) -> Answer:
     status = data.get("status")
     if status not in ("found", "not_found", "unclear"):
         raise ValueError("invalid status")
-    return Answer(data.get("value"), data.get("quote"), data.get("source"), status, data.get("working"))
+    value = data.get("value")
+    return Answer(None if value is None else str(value), data.get("quote"), data.get("source"), status, data.get("working"))
 
 
 class LlmReader:

@@ -200,3 +200,9 @@ def test_only_generated_checks_may_calculate():
 
 def test_the_llm_working_is_kept():
     assert _system_prompt_for(True)[1].working == "10 - 2 = 8"
+
+
+def test_a_number_from_the_model_is_read_as_text():
+    from claim_review.reader import _parse
+
+    assert _parse('{"status": "found", "value": 24, "quote": "24 months", "source": "policy_wording"}').value == "24"
